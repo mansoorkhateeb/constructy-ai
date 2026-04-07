@@ -1,0 +1,31 @@
+# Byte-compiled / cache
+__pycache__/
+*.py[cod]
+*.pyo
+
+# Virtual environments
+venv/
+.env/
+ENV/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# IDE
+.vscode/
+.idea/
+
+# Data
+*.sqlite3
+
+# Misc
+*.log
+*.bak
+
+# Python test output
+test-results/
+
+# User secrets
+*.env
+secrets.json

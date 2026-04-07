@@ -1,0 +1,128 @@
+[
+  {
+    "id": 1,
+    "name": "GreenCycle Concrete Solutions",
+    "type": "Concrete",
+    "efficiency": 0.85,
+    "cost": 45,
+    "location": "Mumbai",
+    "capacity_tons_per_day": 500,
+    "certifications": [
+      "ISO 14001",
+      "Green Business Certified"
+    ]
+  },
+  {
+    "id": 2,
+    "name": "SteelReclaim Industries",
+    "type": "Steel",
+    "efficiency": 0.92,
+    "cost": 30,
+    "location": "Delhi",
+    "capacity_tons_per_day": 300,
+    "certifications": [
+      "ISO 9001",
+      "Metal Recycling Excellence"
+    ]
+  },
+  {
+    "id": 3,
+    "name": "WoodWorks Recycling",
+    "type": "Wood",
+    "efficiency": 0.78,
+    "cost": 55,
+    "location": "Bangalore",
+    "capacity_tons_per_day": 200,
+    "certifications": [
+      "FSC Certified",
+      "Sustainable Wood Processing"
+    ]
+  },
+  {
+    "id": 4,
+    "name": "BrickMaster Crushers",
+    "type": "Brick",
+    "efficiency": 0.8,
+    "cost": 40,
+    "location": "Chennai",
+    "capacity_tons_per_day": 350,
+    "certifications": [
+      "ISO 14001"
+    ]
+  },
+  {
+    "id": 5,
+    "name": "EcoSteel Mumbai",
+    "type": "Steel",
+    "efficiency": 0.88,
+    "cost": 35,
+    "location": "Mumbai",
+    "capacity_tons_per_day": 250,
+    "certifications": [
+      "ISO 9001"
+    ]
+  },
+  {
+    "id": 6,
+    "name": "ConcreteCrush Delhi",
+    "type": "Concrete",
+    "efficiency": 0.82,
+    "cost": 50,
+    "location": "Delhi",
+    "capacity_tons_per_day": 400,
+    "certifications": [
+      "Green Business Certified"
+    ]
+  },
+  {
+    "id": 7,
+    "name": "Universal Recyclers",
+    "type": "Mixed",
+    "efficiency": 0.75,
+    "cost": 60,
+    "location": "Hyderabad",
+    "capacity_tons_per_day": 600,
+    "certifications": [
+      "ISO 14001",
+      "Multi-Material Processing"
+    ]
+  },
+  {
+    "id": 8,
+    "name": "TimberTech Recovery",
+    "type": "Wood",
+    "efficiency": 0.83,
+    "cost": 48,
+    "location": "Pune",
+    "capacity_tons_per_day": 180,
+    "certifications": [
+      "FSC Certified"
+    ]
+  },
+  {
+    "id": 9,
+    "name": "MetalMax Industries",
+    "type": "Steel",
+    "efficiency": 0.95,
+    "cost": 25,
+    "location": "Jamshedpur",
+    "capacity_tons_per_day": 450,
+    "certifications": [
+      "ISO 9001",
+      "ISO 14001",
+      "Metal Recycling Excellence"
+    ]
+  },
+  {
+    "id": 10,
+    "name": "EcoBrick Solutions",
+    "type": "Brick",
+    "efficiency": 0.77,
+    "cost": 42,
+    "location": "Ahmedabad",
+    "capacity_tons_per_day": 280,
+    "certifications": [
+      "ISO 14001"
+    ]
+  }
+]
