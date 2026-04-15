@@ -22,5 +22,16 @@
     "buyer_phone": "+91-9000000001",
     "message": "Interested in this batch. Please share pickup details.",
     "created_at": "2026-04-15T03:04:08Z"
+  },
+  {
+    "inquiry_id": "INQ-7C5BB9C309",
+    "listing_id": "LST-5475A1E83C",
+    "buyer_name": "Buyer",
+    "buyer_phone": "+91-9000000001",
+    "message": "Interested in this batch. Please share pickup details.",
+    "response_status": "received",
+    "response_contact_phone": "+91-9000000000",
+    "response_message": "Seller response: Received your inquiry.",
+    "created_at": "2026-04-15T08:31:34Z"
   }
 ]

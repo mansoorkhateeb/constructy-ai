@@ -1,14 +1,31 @@
 'use client'
 
-// Updated for final realistic MVP - Caveat fixes applied
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { Recycle, Store, Wallet, BadgeCheck } from 'lucide-react'
-import { Button } from '@/components/ui/button'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardHeader,
+  Checkbox,
+  Dialog,
+  DialogActions,
+  DialogContent,
+  DialogTitle,
+  FormControlLabel,
+  Grid,
+  InputAdornment,
+  Paper,
+  Snackbar,
+  Stack,
+  TextField,
+  Typography,
+} from '@mui/material'
+import { ArrowLeft, BadgeCheck, Megaphone, Recycle, Tags } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { api, PrimaryCategory } from '@/lib/api'
+import { api, type PrimaryCategory } from '@/lib/api'
 
 type Draft = {
   batchRecord: any
@@ -18,17 +35,24 @@ type Draft = {
   marketplace_enabled: boolean
 }
 
+const sellerPresets = [
+  { label: 'Site Contractor (Default)', name: 'Site Contractor', phone: '+91-9000000000' },
+  { label: 'Mysuru C&D Seller', name: 'Mysuru C&D Seller', phone: '+91-9000001100' },
+]
+
 export default function NewMarketplaceListingPage() {
   const [draft, setDraft] = useState<Draft | null>(null)
   const [title, setTitle] = useState('')
   const [description, setDescription] = useState('')
-  const [sellerName, setSellerName] = useState('Site Contractor')
-  const [sellerPhone, setSellerPhone] = useState('+91-9000000000')
+  const [sellerName, setSellerName] = useState(sellerPresets[0].name)
+  const [sellerPhone, setSellerPhone] = useState(sellerPresets[0].phone)
   const [askingPrice, setAskingPrice] = useState<number>(0)
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [dppStatus, setDppStatus] = useState<string | null>(null)
   const [boostNow, setBoostNow] = useState(false)
+  const [confirmOpen, setConfirmOpen] = useState(false)
+  const [snackOpen, setSnackOpen] = useState(false)
 
   useEffect(() => {
     const raw = sessionStorage.getItem('marketplaceDraft')
@@ -47,7 +71,31 @@ export default function NewMarketplaceListingPage() {
 
   const suggestedPrice = useMemo(() => Number(draft?.decision?.economic_value_inr ?? 0), [draft])
 
+  const autofillSeller = (label: string) => {
+    const preset = sellerPresets.find((item) => item.label === label)
+    if (!preset) return
+    setSellerName(preset.name)
+    setSellerPhone(preset.phone)
+    setSnackOpen(true)
+  }
+
+  const validateForm = () => {
+    if (!draft) return 'Missing batch draft. Please go back to analysis page.'
+    if (!title.trim()) return 'Title is required.'
+    if (!description.trim()) return 'Description is required.'
+    if (!sellerName.trim()) return 'Seller name is required.'
+    if (!sellerPhone.trim()) return 'Seller phone is required.'
+    if (!askingPrice || askingPrice < 0) return 'Enter a valid asking price.'
+    return null
+  }
+
   const submit = async () => {
+    const validationError = validateForm()
+    if (validationError) {
+      setError(validationError)
+      return
+    }
+
     if (!draft) return
     setLoading(true)
     setError(null)
@@ -55,14 +103,14 @@ export default function NewMarketplaceListingPage() {
       const p = draft.payload
       const listing = await api.createMarketplaceListing({
         batch_id: draft.batchRecord.batch_id,
-        title,
-        description,
+        title: title.trim(),
+        description: description.trim(),
         primary_category: p.primary_category as PrimaryCategory,
         subcategory: p.subcategory,
         quantity_tons: Number(p.quantity_tons),
         location: p.location,
-        seller_name: sellerName,
-        seller_phone: sellerPhone,
+        seller_name: sellerName.trim(),
+        seller_phone: sellerPhone.trim(),
         asking_price_inr: askingPrice,
         suggested_price_inr: suggestedPrice,
         compliance_mode: !!draft.batchRecord.compliance_mode,
@@ -93,17 +141,18 @@ export default function NewMarketplaceListingPage() {
         await api.boostMarketplaceListing(listing.listing_id, { days: 7, fee_inr: 499, plan: 'starter' })
       }
       window.location.href = `/marketplace/${listing.listing_id}`
-    } catch (e) {
-      setError(e instanceof Error ? e.message : 'Failed to create listing')
+    } catch (event) {
+      setError(event instanceof Error ? event.message : 'Failed to create listing')
     } finally {
       setLoading(false)
+      setConfirmOpen(false)
     }
   }
 
   return (
-    <div className="min-h-screen gradient-bg noise-overlay">
+    <Box className="min-h-screen gradient-bg noise-overlay">
       <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-border">
-        <div className="max-w-4xl mx-auto px-4 h-16 flex items-center justify-between">
+        <div className="max-w-5xl mx-auto px-4 h-16 flex items-center justify-between">
           <Link href="/" className="font-bold flex items-center gap-2">
             <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
               <Recycle className="w-4 h-4 text-white" />
@@ -114,89 +163,167 @@ export default function NewMarketplaceListingPage() {
         </div>
       </header>
 
-      <main className="max-w-4xl mx-auto pt-24 pb-12 px-4">
-        <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }}>
-          <h1 className="text-3xl font-black mb-2">Create Marketplace Listing</h1>
-          <p className="text-muted-foreground mb-6">OLX mode for selling this batch to buyers.</p>
+      <Box className="max-w-5xl mx-auto pt-24 pb-12 px-4">
+        <Typography variant="h4" fontWeight={800} mb={1}>
+          Create Marketplace Listing
+        </Typography>
+        <Typography color="text.secondary" mb={3}>
+          Listing form is pre-filled from batch analysis to minimize typing.
+        </Typography>
 
-          {error && <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm">{error}</div>}
-          {dppStatus && <div className="mb-4 p-3 rounded-xl bg-blue-500/10 border border-blue-500/20 text-sm">{dppStatus}</div>}
+        {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
+        {dppStatus ? <Alert severity="info" sx={{ mb: 2 }}>{dppStatus}</Alert> : null}
 
-          <Card className="rounded-3xl frost-card">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2">
-                <Store className="w-5 h-5 text-primary" />
-                Listing Form
-              </CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <div>
-                <label className="text-sm font-medium">Title</label>
-                <input value={title} onChange={(e) => setTitle(e.target.value)} className="w-full mt-1 rounded-xl border border-border bg-transparent p-3" />
-              </div>
-              <div>
-                <label className="text-sm font-medium">Description</label>
-                <textarea value={description} onChange={(e) => setDescription(e.target.value)} className="w-full mt-1 rounded-xl border border-border bg-transparent p-3 min-h-28" />
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium">Seller Name</label>
-                  <input value={sellerName} onChange={(e) => setSellerName(e.target.value)} className="w-full mt-1 rounded-xl border border-border bg-transparent p-3" />
-                </div>
-                <div>
-                  <label className="text-sm font-medium">Seller Phone</label>
-                  <input value={sellerPhone} onChange={(e) => setSellerPhone(e.target.value)} className="w-full mt-1 rounded-xl border border-border bg-transparent p-3" />
-                </div>
-              </div>
-              <div className="grid md:grid-cols-2 gap-4">
-                <div>
-                  <label className="text-sm font-medium">Suggested Price (₹)</label>
-                  <div className="relative">
-                    <Wallet className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-muted-foreground" />
-                    <input disabled value={suggestedPrice} className="w-full mt-1 rounded-xl border border-border bg-muted p-3 pl-9" />
-                  </div>
-                </div>
-                <div>
-                  <label className="text-sm font-medium">Asking Price (₹)</label>
-                  <input
-                    type="number"
-                    value={askingPrice}
-                    onChange={(e) => setAskingPrice(Number(e.target.value))}
-                    className="w-full mt-1 rounded-xl border border-border bg-transparent p-3"
+        <Grid container spacing={3}>
+          <Grid item xs={12} md={8}>
+            <Card sx={{ borderRadius: 3 }}>
+              <CardHeader title="Listing Form" />
+              <CardContent>
+                <Stack spacing={2.5}>
+                  <TextField
+                    label="Title"
+                    value={title}
+                    onChange={(event) => setTitle(event.target.value)}
+                    fullWidth
+                    helperText="Already pre-filled from category + quantity"
                   />
-                </div>
-              </div>
+                  <TextField
+                    label="Description"
+                    value={description}
+                    onChange={(event) => setDescription(event.target.value)}
+                    fullWidth
+                    multiline
+                    minRows={4}
+                    helperText="Auto-generated summary; edit only if needed"
+                  />
 
-              <div className="rounded-xl border border-amber-500/30 bg-amber-500/10 p-4">
-                <div className="flex items-center justify-between">
-                  <div>
-                    <p className="text-sm font-semibold">Boost listing as Sponsored Ad</p>
-                    <p className="text-xs text-muted-foreground">Mock ad plan: ₹499 for 7 days, appears on top in marketplace.</p>
-                  </div>
-                  <button
-                    onClick={() => setBoostNow((v) => !v)}
-                    className={`relative w-12 h-7 rounded-full transition-colors ${boostNow ? 'bg-amber-500' : 'bg-muted'}`}
-                    type="button"
-                  >
-                    <span className={`absolute top-1 left-1 w-5 h-5 rounded-full bg-white transition-transform ${boostNow ? 'translate-x-5' : ''}`} />
-                  </button>
-                </div>
-              </div>
+                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+                    <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>
+                      <TextField
+                        label="Seller Name"
+                        value={sellerName}
+                        onChange={(event) => setSellerName(event.target.value)}
+                        fullWidth
+                      />
+                      <TextField
+                        label="Seller Phone"
+                        value={sellerPhone}
+                        onChange={(event) => setSellerPhone(event.target.value)}
+                        fullWidth
+                      />
+                    </Stack>
+                    <Stack direction="row" spacing={1} mt={1.5}>
+                      {sellerPresets.map((preset) => (
+                        <Button key={preset.label} size="small" variant="outlined" onClick={() => autofillSeller(preset.label)}>
+                          {preset.label}
+                        </Button>
+                      ))}
+                    </Stack>
+                  </Paper>
 
-              <div className="flex gap-3">
-                <Link href="/analysis">
-                  <Button variant="outline" className="rounded-2xl">Back</Button>
-                </Link>
-                <Button onClick={submit} disabled={loading} className="rounded-2xl">
-                  <BadgeCheck className="w-4 h-4 mr-1" />
-                  {loading ? 'Publishing...' : 'Publish Listing'}
-                </Button>
-              </div>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </main>
-    </div>
+                  <Grid container spacing={2}>
+                    <Grid item xs={12} md={6}>
+                      <TextField
+                        label="Suggested Price (₹)"
+                        value={suggestedPrice}
+                        disabled
+                        fullWidth
+                        InputProps={{
+                          startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                        }}
+                      />
+                    </Grid>
+                    <Grid item xs={12} md={6}>
+                      <TextField
+                        label="Asking Price (₹)"
+                        type="number"
+                        value={askingPrice}
+                        onChange={(event) => setAskingPrice(Number(event.target.value))}
+                        fullWidth
+                        InputProps={{
+                          startAdornment: <InputAdornment position="start">₹</InputAdornment>,
+                        }}
+                        helperText="Defaults to suggested price for one-click publish"
+                      />
+                    </Grid>
+                  </Grid>
+
+                  <FormControlLabel
+                    control={
+                      <Checkbox
+                        checked={boostNow}
+                        onChange={(_, checked) => setBoostNow(checked)}
+                      />
+                    }
+                    label={
+                      <Stack direction="row" spacing={1} alignItems="center">
+                        <Megaphone size={16} />
+                        <span>Boost listing now (₹499 / 7 days)</span>
+                      </Stack>
+                    }
+                  />
+
+                  <Stack direction="row" spacing={1.5}>
+                    <Link href="/analysis">
+                      <Button variant="outlined" startIcon={<ArrowLeft size={18} />}>
+                        Back
+                      </Button>
+                    </Link>
+                    <Button
+                      variant="contained"
+                      startIcon={<Tags size={18} />}
+                      onClick={() => {
+                        setError(null)
+                        setConfirmOpen(true)
+                      }}
+                    >
+                      Publish Listing
+                    </Button>
+                  </Stack>
+                </Stack>
+              </CardContent>
+            </Card>
+          </Grid>
+
+          <Grid item xs={12} md={4}>
+            <Paper elevation={2} sx={{ p: 2.5, borderRadius: 3, position: 'sticky', top: 92 }}>
+              <Typography variant="h6" fontWeight={700} gutterBottom>
+                Quick Summary
+              </Typography>
+              <Typography variant="body2"><strong>Batch:</strong> {draft?.batchRecord?.batch_id ?? 'n/a'}</Typography>
+              <Typography variant="body2"><strong>DPP:</strong> {draft?.dpp_enabled ? 'Enabled' : 'Disabled'}</Typography>
+              <Typography variant="body2"><strong>Boost:</strong> {boostNow ? 'Yes' : 'No'}</Typography>
+              <Typography variant="body2"><strong>Price:</strong> ₹{Number(askingPrice || 0).toLocaleString()}</Typography>
+            </Paper>
+          </Grid>
+        </Grid>
+      </Box>
+
+      <Dialog open={confirmOpen} onClose={() => setConfirmOpen(false)} maxWidth="sm" fullWidth>
+        <DialogTitle>Confirm publication</DialogTitle>
+        <DialogContent>
+          <Typography variant="body2" color="text.secondary">
+            One click from here will publish the listing and optionally trigger DPP linking/boost.
+          </Typography>
+          <Stack spacing={1} mt={2}>
+            <Typography variant="body2"><strong>Title:</strong> {title}</Typography>
+            <Typography variant="body2"><strong>Seller:</strong> {sellerName}</Typography>
+            <Typography variant="body2"><strong>Price:</strong> ₹{Number(askingPrice || 0).toLocaleString()}</Typography>
+          </Stack>
+        </DialogContent>
+        <DialogActions>
+          <Button onClick={() => setConfirmOpen(false)}>Back</Button>
+          <Button onClick={submit} disabled={loading} variant="contained" startIcon={<BadgeCheck size={18} />}>
+            {loading ? 'Publishing...' : 'Confirm & Publish'}
+          </Button>
+        </DialogActions>
+      </Dialog>
+
+      <Snackbar open={snackOpen} autoHideDuration={2500} onClose={() => setSnackOpen(false)}>
+        <Alert onClose={() => setSnackOpen(false)} severity="success" sx={{ width: '100%' }}>
+          Seller details autofilled.
+        </Alert>
+      </Snackbar>
+    </Box>
   )
 }
-
