@@ -759,5 +759,28 @@
     "listing_linked_at": null,
     "listing_link_tx_hash": null,
     "created_at": "2026-04-15T12:57:13Z"
+  },
+  {
+    "dpp_id": "DPP-6741E43BDA",
+    "batch_id": "BATCH-20260415-77FC0A97",
+    "listing_id": null,
+    "material_category": "Concrete",
+    "quantity_tons": 12.0,
+    "location": "Mysuru",
+    "owner": "Reclaim Infra Pvt Ltd",
+    "blockchain_hash": null,
+    "network": "sepolia",
+    "contract_address": "0xE3a4384F3D52Dc69c563eFe1E5D9CA421d44d23d",
+    "chain_id": 11155111,
+    "chain_tx_hash": "0xb62b16685fe379cf9ae45cafe94dfec90fbc6a1c19582c633d394ee6f4821016",
+    "chain_block_hash": "a476d8497fea03d57da70b0a20591b522238b2d18d4df7297be7610bb4d80bd6",
+    "chain_block_number": 10665182,
+    "chain_storage_ref": "cid-d7dbcb4912668afb13055b73",
+    "chain_verified": true,
+    "verification_status": "anchored",
+    "chain_error": null,
+    "listing_linked_at": null,
+    "listing_link_tx_hash": null,
+    "created_at": "2026-04-15T14:01:37Z"
   }
 ]
