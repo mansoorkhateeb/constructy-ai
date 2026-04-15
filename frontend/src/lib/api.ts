@@ -702,17 +702,32 @@ class ApiClient {
   }
 
   async sendVerificationOtp(data: OtpSendRequest): Promise<OtpSendResponse> {
-    return this.request<OtpSendResponse>('/cpcb/send-otp', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    })
+    try {
+      return await this.request<OtpSendResponse>('/cpcb/send-otp', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      })
+    } catch {
+      // backward-compatible fallback for older/alternate route mounts
+      return this.request<OtpSendResponse>('/cpcb/otp/send', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      })
+    }
   }
 
   async verifyOtp(data: OtpVerifyRequest): Promise<OtpVerifyResponse> {
-    return this.request<OtpVerifyResponse>('/cpcb/verify-otp', {
-      method: 'POST',
-      body: JSON.stringify(data),
-    })
+    try {
+      return await this.request<OtpVerifyResponse>('/cpcb/verify-otp', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      })
+    } catch {
+      return this.request<OtpVerifyResponse>('/cpcb/otp/verify', {
+        method: 'POST',
+        body: JSON.stringify(data),
+      })
+    }
   }
 
   async uploadCertificate(file: File): Promise<CertificateUploadResponse> {
