@@ -11,6 +11,9 @@ A FastAPI-based Decision Intelligence Engine that:
 Run with: uvicorn main:app --reload
 """
 
+import os
+from pathlib import Path
+
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
@@ -23,6 +26,17 @@ from routes.decide import router as decide_router
 from routes.batch import router as batch_router
 from routes.marketplace import router as marketplace_router
 from routes.dpp import router as dpp_router
+from routes.buyers import router as buyers_router
+
+try:
+    from dotenv import load_dotenv
+except Exception:  # pragma: no cover
+    load_dotenv = None
+
+if load_dotenv is not None:
+    backend_dir = Path(__file__).resolve().parent
+    load_dotenv(backend_dir / ".env")
+    load_dotenv(backend_dir.parent / ".env")
 
 
 # Initialize FastAPI application
@@ -73,6 +87,7 @@ app.include_router(decide_router)
 app.include_router(batch_router)
 app.include_router(marketplace_router)
 app.include_router(dpp_router)
+app.include_router(buyers_router)
 
 # Include LEGACY routers (backwards compatibility)
 app.include_router(analyze_router)
@@ -127,7 +142,18 @@ async def startup_event():
     # Pre-load recyclers data
     from services.routing import load_recyclers
     recyclers = load_recyclers()
+    eth_ready = all(
+        bool(os.getenv(k))
+        for k in ("ETH_RPC_URL", "ETH_PRIVATE_KEY", "DPP_CONTRACT_ADDRESS")
+    )
+    missing = [
+        k for k in ("ETH_RPC_URL", "ETH_PRIVATE_KEY", "DPP_CONTRACT_ADDRESS")
+        if not os.getenv(k)
+    ]
     print(f"✓ Loaded {len(recyclers)} recycling facilities")
+    print(f"✓ Ethereum DPP config ready: {eth_ready}")
+    if missing:
+        print(f"⚠ Missing Ethereum env vars: {', '.join(missing)}")
     print("✓ Circular Intelligence Platform is ready!")
 
 

@@ -8,6 +8,7 @@ Takes category + subcategory + tags → returns recommendation + economic value.
 from fastapi import APIRouter, HTTPException
 from models.waste import DecideRequest, DecideResponse, DecisionResult
 from services.decision_engine import get_decision
+from services.buyers import list_buyers
 
 router = APIRouter(prefix="/decide", tags=["Decision"])
 
@@ -75,6 +76,22 @@ async def decide_handling(request: DecideRequest) -> DecideResponse:
 def _filter_buyers(primary_category: str, quantity_tons: float) -> list:
     """Filter buyers based on material type and quantity."""
     filtered = []
+    registered = list_buyers()
+    for buyer in registered:
+        accepted = buyer.material_accepted.lower()
+        if any(cat.lower() in accepted for cat in [primary_category, "cdw", "all"]):
+            filtered.append(
+                {
+                    "id": buyer.id,
+                    "name": buyer.name,
+                    "phone": buyer.phone,
+                    "price_per_ton": buyer.price_per_ton,
+                    "material_accepted": buyer.material_accepted,
+                    "distance_km": 0,
+                }
+            )
+    if filtered:
+        return filtered
     for buyer in NEARBY_BUYERS_KARNATAKA:
         # Simple filter: if material is mentioned in accepted list
         if any(

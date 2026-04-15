@@ -4,11 +4,13 @@ Updated for final realistic MVP - Caveat fixes applied
 """
 
 import json
+import os
 import uuid
 from datetime import datetime
 from fastapi import APIRouter, HTTPException
-from models.waste import CreateBatchRequest, BatchRecord, DecisionResult
+from models.waste import CreateBatchRequest, BatchRecord, DPPRegisterRequest, DecisionResult
 from services.decision_engine import get_decision
+from services.dpp import register_dpp
 
 router = APIRouter(prefix="/create-batch", tags=["Batch"])
 
@@ -18,18 +20,17 @@ def _generate_batch_id() -> str:
     return f"BATCH-{datetime.now().strftime('%Y%m%d')}-{uuid.uuid4().hex[:8].upper()}"
 
 
-def _generate_qr_data(batch_id: str, decision_result: DecisionResult) -> str:
+def _verify_url(dpp_id: str) -> str:
+    base = os.getenv("VERIFY_BASE_URL", "http://localhost:3000")
+    return f"{base.rstrip('/')}/verify/{dpp_id}"
+
+
+def _generate_qr_data(dpp_id: str) -> str:
     """
-    Generate QR code data (JSON format).
-    In production, this would generate actual QR image via qrcode library.
+    Generate minimal QR pointer payload for public verification.
     """
-    qr_payload = {
-        "batch_id": batch_id,
-        "decision": decision_result.action,
-        "value_inr": decision_result.economic_value_inr,
-        "timestamp": datetime.now().isoformat(),
-    }
-    return json.dumps(qr_payload)
+    verify_url = _verify_url(dpp_id)
+    return json.dumps({"v": 1, "dpp_id": dpp_id, "verify_url": verify_url})
 
 
 def _generate_blockchain_hash(batch_id: str, compliance_mode: bool) -> str:
@@ -74,8 +75,18 @@ async def create_batch(request: CreateBatchRequest) -> BatchRecord:
             quantity_tons=request.quantity_tons,
         )
 
-        # Generate QR data
-        qr_data = _generate_qr_data(batch_id, decision)
+        dpp_record = register_dpp(
+            DPPRegisterRequest(
+                batch_id=batch_id,
+                material_category=request.primary_category,
+                quantity_tons=request.quantity_tons,
+                location=request.location,
+                owner=request.cpcb_details.occupier_name if request.cpcb_details else "Batch Owner",
+            )
+        )
+
+        # Generate QR data pointer
+        qr_data = _generate_qr_data(dpp_record.dpp_id)
 
         # Optional blockchain hash (compliance mode only)
         blockchain_hash = _generate_blockchain_hash(batch_id, request.compliance_mode)
@@ -85,7 +96,12 @@ async def create_batch(request: CreateBatchRequest) -> BatchRecord:
             qr_data=qr_data,
             decision=decision,
             compliance_mode=request.compliance_mode,
-            blockchain_hash=blockchain_hash,
+            blockchain_hash=dpp_record.chain_tx_hash or blockchain_hash,
+            cpcb_details=request.cpcb_details,
+            dpp_id=dpp_record.dpp_id,
+            dpp_verification_status=dpp_record.verification_status,
+            dpp_verify_url=_verify_url(dpp_record.dpp_id),
+            dpp_error=dpp_record.chain_error,
         )
 
     except ValueError as e:

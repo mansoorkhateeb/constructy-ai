@@ -34,7 +34,12 @@ backend/
 ## 🔌 API Endpoints
 - `POST /classify` — AI suggestion only (subcategory + tags)
 - `POST /decide` — Rule-based decision + value + nearby buyers
-- `POST /create-batch` — Batch record + QR payload + optional blockchain hash
+- `POST /create-batch` — Batch record + QR pointer + DPP creation
+- `POST /buyers/register` — Register or update buyer profile
+- `GET /buyers` — List registered buyers
+- `POST /dpp/register` — Register/anchor DPP
+- `POST /dpp/link-listing` — Link existing DPP to marketplace listing
+- `GET /dpp/verify/{dpp_id}` — Verify DPP trust status
 - `POST /analyze` — Legacy material fingerprint (deprecated)
 - `POST /recommend` — Legacy full recommendation (deprecated)
 - `GET /recyclers` — List recyclers
@@ -66,3 +71,17 @@ backend/
 - AI suggestion endpoint is PyTorch-ready with deterministic fallback.
 - Compliance blockchain write is optional and only used when compliance mode is enabled.
 - For hackathon/demo use — extend as needed.
+
+## 🔐 Ethereum (Sepolia) configuration
+Set these environment variables in backend runtime:
+
+- `ETH_RPC_URL`
+- `ETH_PRIVATE_KEY`
+- `ETH_CHAIN_ID` (default: `11155111`)
+- `DPP_CONTRACT_ADDRESS`
+- `VERIFY_BASE_URL` (e.g. `http://localhost:3000`)
+
+You can start from `backend\.env.example` by copying it to `backend\.env`.
+
+If Ethereum config is unavailable, DPP records are still created with `pending_config` verification status so batch flow is not blocked.  
+`GET /dpp/verify/{dpp_id}` now includes `missing_fields` to show exactly what must be configured.

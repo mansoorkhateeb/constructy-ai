@@ -68,6 +68,7 @@ async def create_inquiry(listing_id: str, payload: MarketplaceInquiryRequest) ->
         contact_phone=listing.seller_phone,
         inquiry_id=str(inquiry.get("inquiry_id")),
         created_at=str(inquiry.get("created_at")),
+        response_message=f"Seller response: Received your inquiry. Contact {listing.seller_phone} to proceed.",
     )
 
 
@@ -75,8 +76,9 @@ async def create_inquiry(listing_id: str, payload: MarketplaceInquiryRequest) ->
 async def get_inquiries(
     listing_id: Optional[str] = Query(None),
     seller_phone: Optional[str] = Query(None),
+    buyer_phone: Optional[str] = Query(None),
 ) -> MarketplaceInquiryListResponse:
-    rows = [MarketplaceInquiry(**x) for x in list_inquiries(listing_id=listing_id, seller_phone=seller_phone)]
+    rows = [MarketplaceInquiry(**x) for x in list_inquiries(listing_id=listing_id, seller_phone=seller_phone, buyer_phone=buyer_phone)]
     return MarketplaceInquiryListResponse(count=len(rows), inquiries=rows)
 
 

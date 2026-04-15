@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { api } from '@/lib/api'
+import type { CPCBDetails } from '@/lib/api'
 
 type BatchPayload = {
   primary_category: 'Concrete' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
@@ -30,6 +31,7 @@ type BatchPayload = {
   quantity_tons: number
   location: string
   compliance_mode: boolean
+  cpcb_details?: CPCBDetails
   photo?: string | null
 }
 
@@ -72,6 +74,7 @@ export default function AnalysisPage() {
           quantity_tons: parsed.quantity_tons,
           location: parsed.location,
           compliance_mode: parsed.compliance_mode,
+          cpcb_details: parsed.compliance_mode ? parsed.cpcb_details : undefined,
         })
         setBatchRecord(batchRes)
       } catch (e) {
@@ -193,6 +196,20 @@ export default function AnalysisPage() {
                         <FileUp className="w-4 h-4 mr-2" />
                         Export to CPCB Portal
                       </Button>
+                      {batchRecord?.cpcb_details && (
+                        <div className="mt-3 rounded-lg bg-background/60 p-3 border border-border">
+                          <p className="text-xs font-medium">CPCB Form Summary</p>
+                          <p className="text-xs text-muted-foreground mt-1">
+                            Authorization: {batchRecord.cpcb_details.authorization_number} • Manifest: {batchRecord.cpcb_details.manifest_number}
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Transporter: {batchRecord.cpcb_details.transporter_name} ({batchRecord.cpcb_details.transporter_vehicle_number})
+                          </p>
+                          <p className="text-xs text-muted-foreground">
+                            Destination: {batchRecord.cpcb_details.receiver_facility_name}
+                          </p>
+                        </div>
+                      )}
                   </div>
                 )}
               </CardContent>

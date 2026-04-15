@@ -4,18 +4,25 @@
 import { useEffect, useState } from 'react'
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { UserRound, Search, Recycle, Sparkles } from 'lucide-react'
+import { UserRound, Search, Recycle, Sparkles, Inbox } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { api, MarketplaceListing } from '@/lib/api'
+import { api, MarketplaceInquiry, MarketplaceListing } from '@/lib/api'
 
 export default function BuyerDashboardPage() {
   const [location, setLocation] = useState('')
   const [category, setCategory] = useState('')
   const [rows, setRows] = useState<MarketplaceListing[]>([])
+  const [inquiries, setInquiries] = useState<MarketplaceInquiry[]>([])
   const [loading, setLoading] = useState(true)
+  const [buyerName, setBuyerName] = useState('Buyer')
+  const [buyerPhone, setBuyerPhone] = useState('+91-9000000001')
+  const [buyerLocation, setBuyerLocation] = useState('Mysuru')
+  const [buyerMaterialAccepted, setBuyerMaterialAccepted] = useState('Concrete, Bricks, All CDW')
+  const [buyerPricePerTon, setBuyerPricePerTon] = useState<number>(600)
+  const [regMessage, setRegMessage] = useState<string | null>(null)
 
   const load = async () => {
     setLoading(true)
@@ -25,6 +32,8 @@ export default function BuyerDashboardPage() {
         category: category || undefined,
       })
       setRows(res.listings)
+      const inq = await api.getMarketplaceInquiries({ buyer_phone: buyerPhone })
+      setInquiries(inq.inquiries)
     } finally {
       setLoading(false)
     }
@@ -33,6 +42,18 @@ export default function BuyerDashboardPage() {
   useEffect(() => {
     load()
   }, [])
+
+  const registerBuyer = async () => {
+    const rec = await api.registerBuyer({
+      name: buyerName.trim(),
+      phone: buyerPhone.trim(),
+      location: buyerLocation.trim(),
+      material_accepted: buyerMaterialAccepted.trim(),
+      price_per_ton: Number(buyerPricePerTon || 0),
+    })
+    setRegMessage(`Registered as buyer: ${rec.name} (${rec.phone})`)
+    await load()
+  }
 
   return (
     <div className="min-h-screen gradient-bg noise-overlay">
@@ -58,6 +79,21 @@ export default function BuyerDashboardPage() {
           </div>
           <h1 className="text-3xl font-black mb-2">Buyer Dashboard</h1>
           <p className="text-muted-foreground mb-6">Find active batches and contact sellers.</p>
+
+          <Card className="rounded-3xl mb-6 frost-card">
+            <CardHeader>
+              <CardTitle>Register as Buyer</CardTitle>
+            </CardHeader>
+            <CardContent className="grid md:grid-cols-2 gap-3">
+              <input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} className="rounded-xl border border-border bg-transparent p-3" placeholder="Buyer name" />
+              <input value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} className="rounded-xl border border-border bg-transparent p-3" placeholder="Buyer phone" />
+              <input value={buyerLocation} onChange={(e) => setBuyerLocation(e.target.value)} className="rounded-xl border border-border bg-transparent p-3" placeholder="Location" />
+              <input value={buyerMaterialAccepted} onChange={(e) => setBuyerMaterialAccepted(e.target.value)} className="rounded-xl border border-border bg-transparent p-3" placeholder="Materials accepted" />
+              <input type="number" value={buyerPricePerTon} onChange={(e) => setBuyerPricePerTon(Number(e.target.value))} className="rounded-xl border border-border bg-transparent p-3" placeholder="Price per ton" />
+              <Button onClick={registerBuyer} className="rounded-2xl">Register Buyer</Button>
+              {regMessage && <p className="text-sm text-emerald-600 md:col-span-2">{regMessage}</p>}
+            </CardContent>
+          </Card>
 
           <Card className="rounded-3xl mb-6 frost-card">
             <CardHeader>
@@ -116,6 +152,32 @@ export default function BuyerDashboardPage() {
               ))}
             </div>
           )}
+
+          <Card className="rounded-3xl frost-card mt-6">
+            <CardHeader>
+              <CardTitle className="flex items-center gap-2">
+                <Inbox className="w-5 h-5 text-primary" />
+                My Inquiries ({inquiries.length})
+              </CardTitle>
+            </CardHeader>
+            <CardContent>
+              {inquiries.length === 0 ? (
+                <p className="text-sm text-muted-foreground">No inquiries sent yet.</p>
+              ) : (
+                <div className="space-y-3">
+                  {inquiries.map((inq) => (
+                    <div key={inq.inquiry_id} className="rounded-2xl border border-border p-4 bg-muted/40">
+                      <p className="text-sm font-medium">{inq.message}</p>
+                      <p className="text-xs text-muted-foreground mt-1">Listing: {inq.listing_id}</p>
+                      <p className="text-xs text-muted-foreground mt-1">Sent: {new Date(inq.created_at).toLocaleString()}</p>
+                      <p className="text-xs mt-2 text-emerald-600">{inq.response_message || 'Seller response pending'}</p>
+                      {inq.response_contact_phone ? <p className="text-xs text-muted-foreground">Contact: {inq.response_contact_phone}</p> : null}
+                    </div>
+                  ))}
+                </div>
+              )}
+            </CardContent>
+          </Card>
         </motion.div>
       </main>
     </div>

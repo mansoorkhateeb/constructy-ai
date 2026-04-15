@@ -2,7 +2,7 @@
 Pydantic models for waste management system.
 Updated for final realistic MVP - Caveat fixes applied
 """
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 from typing import List, Optional
 from enum import Enum
 
@@ -113,6 +113,28 @@ class CreateBatchRequest(BaseModel):
     quantity_tons: float
     location: str = Field(default="Mysuru")
     compliance_mode: bool = Field(default=False)
+    cpcb_details: Optional["CPCBDetails"] = None
+
+    @model_validator(mode="after")
+    def validate_cpcb_details(self):
+        if self.compliance_mode and self.cpcb_details is None:
+            raise ValueError("cpcb_details are required when compliance_mode is enabled")
+        return self
+
+
+class CPCBDetails(BaseModel):
+    """CPCB compliance fields for manifest/export-ready payload."""
+    occupier_name: str = Field(..., min_length=2)
+    occupier_address: str = Field(..., min_length=5)
+    authorization_number: str = Field(..., min_length=3)
+    waste_category: str = Field(..., min_length=2)
+    manifest_number: str = Field(..., min_length=2)
+    dispatch_date: str = Field(..., min_length=8, description="YYYY-MM-DD")
+    transporter_name: str = Field(..., min_length=2)
+    transporter_vehicle_number: str = Field(..., min_length=3)
+    transporter_contact: str = Field(..., min_length=8, max_length=20)
+    receiver_facility_name: str = Field(..., min_length=2)
+    receiver_facility_address: str = Field(..., min_length=5)
 
 
 class BatchRecord(BaseModel):
@@ -122,6 +144,11 @@ class BatchRecord(BaseModel):
     decision: DecisionResult
     compliance_mode: bool
     blockchain_hash: Optional[str] = None
+    cpcb_details: Optional[CPCBDetails] = None
+    dpp_id: Optional[str] = None
+    dpp_verification_status: Optional[str] = None
+    dpp_verify_url: Optional[str] = None
+    dpp_error: Optional[str] = None
 
 
 class MarketplaceCreateRequest(BaseModel):
@@ -188,6 +215,7 @@ class MarketplaceInquiryResponse(BaseModel):
     contact_phone: str
     inquiry_id: str
     created_at: str
+    response_message: Optional[str] = None
 
 
 class MarketplaceInquiry(BaseModel):
@@ -198,12 +226,41 @@ class MarketplaceInquiry(BaseModel):
     buyer_phone: str
     message: str
     created_at: str
+    response_status: Optional[str] = None
+    response_contact_phone: Optional[str] = None
+    response_message: Optional[str] = None
 
 
 class MarketplaceInquiryListResponse(BaseModel):
     """Inquiry list response."""
     count: int
     inquiries: List[MarketplaceInquiry]
+
+
+class BuyerRegisterRequest(BaseModel):
+    """Register or update a buyer profile."""
+    name: str = Field(..., min_length=2, max_length=120)
+    phone: str = Field(..., min_length=8, max_length=20)
+    location: str = Field(..., min_length=2, max_length=120)
+    material_accepted: str = Field(default="All CDW", min_length=2, max_length=200)
+    price_per_ton: float = Field(default=0, ge=0)
+
+
+class BuyerProfile(BaseModel):
+    """Registered buyer profile."""
+    id: int
+    name: str
+    phone: str
+    location: str
+    material_accepted: str
+    price_per_ton: float
+    created_at: str
+
+
+class BuyerListResponse(BaseModel):
+    """Buyer registry list response."""
+    count: int
+    buyers: List[BuyerProfile]
 
 
 class ListingStatusResponse(BaseModel):
@@ -250,11 +307,18 @@ class DPPRecord(BaseModel):
     location: str
     owner: str
     blockchain_hash: Optional[str] = None
+    network: Optional[str] = None
+    contract_address: Optional[str] = None
+    chain_id: Optional[int] = None
     chain_tx_hash: Optional[str] = None
     chain_block_hash: Optional[str] = None
+    chain_block_number: Optional[int] = None
     chain_storage_ref: Optional[str] = None
     chain_verified: bool = False
     verification_status: str
+    chain_error: Optional[str] = None
+    listing_linked_at: Optional[str] = None
+    listing_link_tx_hash: Optional[str] = None
     created_at: str
 
 
@@ -268,7 +332,33 @@ class DPPVerifyResponse(BaseModel):
     block_index: Optional[int] = None
     timestamp: Optional[str] = None
     storage_ref: Optional[str] = None
+    verification_status: str = "pending"
+    network: Optional[str] = None
+    contract_address: Optional[str] = None
+    chain_id: Optional[int] = None
+    batch_id: Optional[str] = None
+    listing_id: Optional[str] = None
+    block_number: Optional[int] = None
+    explorer_url: Optional[str] = None
+    config_ready: Optional[bool] = None
+    missing_fields: Optional[List[str]] = None
+    error: Optional[str] = None
     verified: bool = False
+
+
+class DPPLinkListingRequest(BaseModel):
+    """Link an existing DPP to marketplace listing."""
+    dpp_id: str
+    listing_id: str
+
+
+class DPPLinkListingResponse(BaseModel):
+    """DPP listing link response."""
+    dpp_id: str
+    listing_id: str
+    verification_status: str
+    chain_tx_hash: Optional[str] = None
+    linked: bool = True
 
 
 # ============ LEGACY MODELS (kept for backwards compatibility) ============

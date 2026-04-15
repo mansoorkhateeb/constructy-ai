@@ -120,6 +120,9 @@ def add_inquiry(listing_id: str, buyer_name: str, buyer_phone: str, message: str
         "buyer_name": buyer_name,
         "buyer_phone": buyer_phone,
         "message": message,
+        "response_status": "received",
+        "response_contact_phone": get_listing(listing_id).seller_phone if get_listing(listing_id) else None,
+        "response_message": "Seller response: Received your inquiry.",
         "created_at": _now_iso(),
     }
     inquiries.append(row)
@@ -127,7 +130,11 @@ def add_inquiry(listing_id: str, buyer_name: str, buyer_phone: str, message: str
     return row
 
 
-def list_inquiries(listing_id: Optional[str] = None, seller_phone: Optional[str] = None) -> List[Dict]:
+def list_inquiries(
+    listing_id: Optional[str] = None,
+    seller_phone: Optional[str] = None,
+    buyer_phone: Optional[str] = None,
+) -> List[Dict]:
     inquiries = _load_json(INQUIRY_FILE)
     if not listing_id and not seller_phone:
         return sorted(inquiries, key=lambda x: x.get("created_at", ""), reverse=True)
@@ -140,6 +147,8 @@ def list_inquiries(listing_id: Optional[str] = None, seller_phone: Optional[str]
         if listing_id and lid != listing_id:
             continue
         if seller_phone and listing_to_phone.get(lid) != seller_phone:
+            continue
+        if buyer_phone and str(row.get("buyer_phone", "")) != buyer_phone:
             continue
         out.append(row)
     out.sort(key=lambda x: x.get("created_at", ""), reverse=True)

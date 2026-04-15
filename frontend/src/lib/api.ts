@@ -63,6 +63,7 @@ export interface CreateBatchRequest {
   quantity_tons: number
   location?: string
   compliance_mode?: boolean
+  cpcb_details?: CPCBDetails
 }
 
 export interface BatchRecord {
@@ -71,6 +72,25 @@ export interface BatchRecord {
   decision: DecisionResult
   compliance_mode: boolean
   blockchain_hash?: string
+  cpcb_details?: CPCBDetails
+  dpp_id?: string
+  dpp_verification_status?: string
+  dpp_verify_url?: string
+  dpp_error?: string
+}
+
+export interface CPCBDetails {
+  occupier_name: string
+  occupier_address: string
+  authorization_number: string
+  waste_category: string
+  manifest_number: string
+  dispatch_date: string
+  transporter_name: string
+  transporter_vehicle_number: string
+  transporter_contact: string
+  receiver_facility_name: string
+  receiver_facility_address: string
 }
 
 export interface MarketplaceCreateRequest {
@@ -132,6 +152,7 @@ export interface MarketplaceInquiryResponse {
   contact_phone: string
   inquiry_id: string
   created_at: string
+  response_message?: string
 }
 
 export interface MarketplaceInquiry {
@@ -141,11 +162,37 @@ export interface MarketplaceInquiry {
   buyer_phone: string
   message: string
   created_at: string
+  response_status?: string
+  response_contact_phone?: string
+  response_message?: string
 }
 
 export interface MarketplaceInquiryListResponse {
   count: number
   inquiries: MarketplaceInquiry[]
+}
+
+export interface BuyerRegisterRequest {
+  name: string
+  phone: string
+  location: string
+  material_accepted: string
+  price_per_ton: number
+}
+
+export interface BuyerProfile {
+  id: number
+  name: string
+  phone: string
+  location: string
+  material_accepted: string
+  price_per_ton: number
+  created_at: string
+}
+
+export interface BuyerListResponse {
+  count: number
+  buyers: BuyerProfile[]
 }
 
 export interface ListingStatusResponse {
@@ -187,11 +234,17 @@ export interface DPPRecord {
   location: string
   owner: string
   blockchain_hash?: string
+  network?: string
+  contract_address?: string
+  chain_id?: number
   chain_tx_hash?: string
   chain_block_hash?: string
+  chain_block_number?: number
   chain_storage_ref?: string
   chain_verified: boolean
   verification_status: string
+  listing_linked_at?: string
+  listing_link_tx_hash?: string
   created_at: string
 }
 
@@ -204,7 +257,31 @@ export interface DPPVerifyResponse {
   block_index?: number
   timestamp?: string
   storage_ref?: string
+  verification_status: string
+  network?: string
+  contract_address?: string
+  chain_id?: number
+  batch_id?: string
+  listing_id?: string
+  block_number?: number
+  explorer_url?: string
+  config_ready?: boolean
+  missing_fields?: string[]
+  error?: string
   verified: boolean
+}
+
+export interface DPPLinkListingRequest {
+  dpp_id: string
+  listing_id: string
+}
+
+export interface DPPLinkListingResponse {
+  dpp_id: string
+  listing_id: string
+  verification_status: string
+  chain_tx_hash?: string
+  linked: boolean
 }
 
 // ========== LEGACY TYPES (backwards compatibility) ==========
@@ -426,13 +503,29 @@ class ApiClient {
     })
   }
 
-  async getMarketplaceInquiries(params?: { listing_id?: string; seller_phone?: string }): Promise<MarketplaceInquiryListResponse> {
+  async getMarketplaceInquiries(params?: { listing_id?: string; seller_phone?: string; buyer_phone?: string }): Promise<MarketplaceInquiryListResponse> {
     const searchParams = new URLSearchParams()
     if (params?.listing_id) searchParams.append('listing_id', params.listing_id)
     if (params?.seller_phone) searchParams.append('seller_phone', params.seller_phone)
+    if (params?.buyer_phone) searchParams.append('buyer_phone', params.buyer_phone)
     const query = searchParams.toString()
     const endpoint = query ? `/marketplace/inquiries?${query}` : '/marketplace/inquiries'
     return this.request<MarketplaceInquiryListResponse>(endpoint)
+  }
+
+  async registerBuyer(data: BuyerRegisterRequest): Promise<BuyerProfile> {
+    return this.request<BuyerProfile>('/buyers/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getBuyers(params?: { location?: string }): Promise<BuyerListResponse> {
+    const searchParams = new URLSearchParams()
+    if (params?.location) searchParams.append('location', params.location)
+    const query = searchParams.toString()
+    const endpoint = query ? `/buyers?${query}` : '/buyers'
+    return this.request<BuyerListResponse>(endpoint)
   }
 
   async markMarketplaceListingSold(listingId: string): Promise<ListingStatusResponse> {
@@ -461,6 +554,13 @@ class ApiClient {
 
   async verifyDpp(dppId: string): Promise<DPPVerifyResponse> {
     return this.request<DPPVerifyResponse>(`/dpp/verify/${dppId}`)
+  }
+
+  async linkDppListing(data: DPPLinkListingRequest): Promise<DPPLinkListingResponse> {
+    return this.request<DPPLinkListingResponse>('/dpp/link-listing', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
   }
 }
 

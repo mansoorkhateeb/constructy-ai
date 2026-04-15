@@ -70,16 +70,24 @@ export default function NewMarketplaceListingPage() {
         blockchain_hash: draft.batchRecord.blockchain_hash,
       })
       if (draft.dpp_enabled) {
-        const dpp = await api.registerDpp({
-          batch_id: draft.batchRecord.batch_id,
-          listing_id: listing.listing_id,
-          material_category: String(p.primary_category),
-          quantity_tons: Number(p.quantity_tons),
-          location: String(p.location),
-          owner: sellerName,
-          blockchain_hash: draft.batchRecord.blockchain_hash,
-        })
-        setDppStatus(`DPP created: ${dpp.dpp_id} • Chain TX: ${dpp.chain_tx_hash?.slice(0, 12) ?? 'n/a'}...`)
+        let dppId = draft.batchRecord?.dpp_id as string | undefined
+        if (!dppId) {
+          const dpp = await api.registerDpp({
+            batch_id: draft.batchRecord.batch_id,
+            listing_id: listing.listing_id,
+            material_category: String(p.primary_category),
+            quantity_tons: Number(p.quantity_tons),
+            location: String(p.location),
+            owner: sellerName,
+            blockchain_hash: draft.batchRecord.blockchain_hash,
+          })
+          dppId = dpp.dpp_id
+          setDppStatus(`DPP created: ${dpp.dpp_id} • Chain TX: ${dpp.chain_tx_hash?.slice(0, 12) ?? 'n/a'}...`)
+        }
+        if (dppId) {
+          const linked = await api.linkDppListing({ dpp_id: dppId, listing_id: listing.listing_id })
+          setDppStatus(`DPP linked: ${linked.dpp_id} • Listing: ${linked.listing_id}`)
+        }
       }
       if (boostNow) {
         await api.boostMarketplaceListing(listing.listing_id, { days: 7, fee_inr: 499, plan: 'starter' })
