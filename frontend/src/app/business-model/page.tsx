@@ -48,9 +48,9 @@ export default function BusinessModelPage() {
               <Briefcase className="w-3 h-3 mr-1" />
               Business Model
             </Badge>
-            <h1 className="text-3xl sm:text-4xl font-black">How RECLAIM-X Makes Money</h1>
+            <h1 className="text-3xl sm:text-4xl font-black font-heading">How RECLAIM-X Makes Money</h1>
             <p className="text-muted-foreground mt-2 max-w-3xl">
-              Transparent, transaction-linked model for construction waste: batch-level convenience fee and B2B seller commission.
+              Transparent, transaction-linked pricing designed to feel fair and predictable for every seller and buyer.
             </p>
           </div>
 

@@ -72,11 +72,11 @@ export default function DashboardOverviewPage() {
   }
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+    <div className="space-y-7">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-4">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Overview</h1>
-          <p className="text-sm text-muted-foreground mt-1">A finance-style view of your batches and sales.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight title-section">Overview</h1>
+          <p className="text-sm body-soft mt-1.5 max-w-2xl">Your personal command center for batches, value, and live market movement.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <Link href="/dashboard/new-batch">
@@ -91,8 +91,8 @@ export default function DashboardOverviewPage() {
         </div>
       </div>
 
-      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Card>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4.5">
+        <Card className="frost-card">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Active batches</p>
@@ -102,7 +102,7 @@ export default function DashboardOverviewPage() {
             <p className="text-xs text-muted-foreground mt-1">Past: {pastBatches.length}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="frost-card">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Active tons</p>
@@ -112,7 +112,7 @@ export default function DashboardOverviewPage() {
             <p className="text-xs text-muted-foreground mt-1">Across active batches</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="frost-card">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Est. value saved</p>
@@ -122,7 +122,7 @@ export default function DashboardOverviewPage() {
             <p className="text-xs text-muted-foreground mt-1">From decision engine</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="frost-card">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Marketplace</p>
@@ -134,20 +134,20 @@ export default function DashboardOverviewPage() {
         </Card>
       </div>
 
-      <Card>
+      <Card className="frost-card">
         <CardHeader className="pb-3">
-          <CardTitle>Seller profile</CardTitle>
+          <CardTitle className="title-section text-xl">Seller profile</CardTitle>
           <CardDescription>Used to pull marketplace sales stats quickly.</CardDescription>
         </CardHeader>
         <CardContent className="flex flex-col md:flex-row md:items-end gap-3">
           <div className="flex-1">
             <label className="text-sm font-semibold">Seller phone</label>
-            <input
-              className="mt-2 w-full h-10 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
-              value={sellerPhone}
-              onChange={(e) => setSellerPhone(e.target.value)}
-              placeholder="+91-..."
-            />
+              <input
+                className="mt-2 w-full h-10 input-soft px-3 text-sm"
+                value={sellerPhone}
+                onChange={(e) => setSellerPhone(e.target.value)}
+                placeholder="+91-..."
+              />
           </div>
           <Button variant="outline" onClick={loadMarketplace} disabled={loadingMarket}>
             {loadingMarket ? 'Loading…' : 'Refresh marketplace'}
@@ -164,10 +164,10 @@ export default function DashboardOverviewPage() {
         ) : null}
       </Card>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <Card>
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
+        <Card className="frost-card">
           <CardHeader>
-            <CardTitle>Current active batches</CardTitle>
+            <CardTitle className="title-section text-xl">Current active batches</CardTitle>
             <CardDescription>Fast actions: list, archive, and reuse photo/AI fields.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-3">
@@ -184,7 +184,7 @@ export default function DashboardOverviewPage() {
               </div>
             ) : (
               activeBatches.map((b) => (
-                <div key={b.batch_id} className="rounded-2xl border border-border bg-card/60 p-4">
+                <div key={b.batch_id} className="rounded-3xl border border-border bg-card/60 p-4">
                   <div className="flex gap-3">
                     {b?.payload?.photo_data_url ? (
                       <img
@@ -233,9 +233,9 @@ export default function DashboardOverviewPage() {
           </CardContent>
         </Card>
 
-        <Card>
+        <Card className="frost-card">
           <CardHeader>
-            <CardTitle>Past batches</CardTitle>
+            <CardTitle className="title-section text-xl">Past batches</CardTitle>
             <CardDescription>Archived batches stay here for reference.</CardDescription>
           </CardHeader>
           <CardContent className="space-y-2">

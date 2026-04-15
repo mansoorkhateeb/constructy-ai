@@ -25,8 +25,8 @@ export default function VerifyDppPage() {
   const sepoliaTxLink = data?.tx_hash ? `https://sepolia.etherscan.io/tx/${data.tx_hash}` : null
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-black mb-2">DPP Verification</h1>
+    <main className="max-w-2xl mx-auto px-4 py-10 gradient-bg min-h-screen">
+      <h1 className="text-3xl font-black mb-2 font-heading">DPP Verification</h1>
       <p className="text-sm text-muted-foreground mb-6">Verify construction waste record authenticity via backend + chain metadata.</p>
 
       {error ? (

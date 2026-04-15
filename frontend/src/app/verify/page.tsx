@@ -35,8 +35,8 @@ export default function VerifyEntryPage() {
   }
 
   return (
-    <main className="max-w-2xl mx-auto px-4 py-10">
-      <h1 className="text-3xl font-black mb-2">Verify by QR</h1>
+    <main className="max-w-2xl mx-auto px-4 py-10 gradient-bg min-h-screen">
+      <h1 className="text-3xl font-black mb-2 font-heading">Verify by QR</h1>
       <p className="text-sm text-muted-foreground mb-6">Paste scanned QR payload to open DPP verification details.</p>
 
       <Card className="rounded-3xl">
@@ -46,7 +46,7 @@ export default function VerifyEntryPage() {
         <CardContent>
           <form className="space-y-3" onSubmit={onSubmit}>
             <textarea
-              className="w-full rounded-xl border border-border p-3 bg-transparent min-h-36 text-sm"
+              className="w-full input-soft p-3 bg-transparent min-h-36 text-sm"
               placeholder='Paste QR data, for example: {"v":1,"dpp_id":"DPP-...","verify_url":"http://localhost:3000/verify/DPP-..."}'
               value={qrData}
               onChange={(e) => setQrData(e.target.value)}

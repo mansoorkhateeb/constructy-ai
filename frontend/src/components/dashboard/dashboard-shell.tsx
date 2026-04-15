@@ -49,7 +49,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   const title = useMemo(() => getTitle(pathname), [pathname])
 
   const NavLinks = ({ onNavigate }: { onNavigate?: () => void }) => (
-    <nav className="space-y-1">
+    <nav className="space-y-1.5">
       {nav.map((item) => {
         const active = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href))
         const Icon = item.icon
@@ -74,27 +74,27 @@ export default function DashboardShell({ children }: { children: React.ReactNode
   )
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen gradient-bg noise-overlay">
       <div className="flex">
         {/* Desktop sidebar */}
-        <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:gap-6 lg:border-r lg:border-border lg:bg-card/40 lg:backdrop-blur-md">
-          <div className="px-5 pt-6">
+          <aside className="hidden lg:flex lg:w-72 lg:flex-col lg:gap-7 lg:border-r lg:border-border lg:bg-card/35 lg:backdrop-blur-xl">
+          <div className="px-5 pt-7">
             <Link href="/" className="flex items-center gap-2 font-bold">
-              <div className="h-9 w-9 rounded-xl gradient-primary" />
+              <div className="h-9 w-9 rounded-2xl gradient-primary shadow-md shadow-primary/25" />
               <div className="leading-tight">
                 <div className="text-sm">Technotsav</div>
-                <div className="text-xs text-muted-foreground">Seller console</div>
+                <div className="text-xs text-muted-foreground">Your circular workspace</div>
               </div>
             </Link>
           </div>
           <div className="px-4">
             <NavLinks />
           </div>
-          <div className="mt-auto px-4 pb-6">
-            <div className="rounded-2xl border border-border bg-card/70 p-4">
+          <div className="mt-auto px-4 pb-7">
+            <div className="rounded-3xl border border-border bg-card/70 p-4">
               <p className="text-sm font-semibold">Quick action</p>
               <p className="text-xs text-muted-foreground mt-1">
-                Create a batch in under a minute with smart defaults.
+                Ready to move material? Start a batch in under a minute.
               </p>
               <Link href="/dashboard/new-batch" className="block mt-3">
                 <Button className="w-full">
@@ -114,10 +114,10 @@ export default function DashboardShell({ children }: { children: React.ReactNode
               onClick={() => setMobileOpen(false)}
               role="presentation"
             />
-            <div className="absolute left-0 top-0 h-full w-80 max-w-[85vw] bg-background border-r border-border p-4">
+            <div className="absolute left-0 top-0 h-full w-80 max-w-[85vw] bg-background/95 backdrop-blur-xl border-r border-border p-4">
               <div className="flex items-center justify-between mb-4">
                 <Link href="/" className="flex items-center gap-2 font-bold" onClick={() => setMobileOpen(false)}>
-                  <div className="h-9 w-9 rounded-xl gradient-primary" />
+                  <div className="h-9 w-9 rounded-2xl gradient-primary" />
                   <span>Technotsav</span>
                 </Link>
                 <Button variant="ghost" size="icon" onClick={() => setMobileOpen(false)} aria-label="Close menu">
@@ -131,8 +131,8 @@ export default function DashboardShell({ children }: { children: React.ReactNode
 
         {/* Main */}
         <div className="flex-1 min-w-0">
-          <header className="sticky top-0 z-40 border-b border-border bg-background/70 backdrop-blur-md">
-            <div className="h-16 px-4 sm:px-6 flex items-center justify-between">
+          <header className="sticky top-0 z-40 border-b border-border bg-background/68 backdrop-blur-xl">
+            <div className="h-16 px-4 sm:px-7 flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <Button
                   variant="ghost"
@@ -146,7 +146,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
                 <div>
                   <div className="text-sm font-semibold">{title}</div>
                   <div className="text-xs text-muted-foreground hidden sm:block">
-                    Fast, clean workflows with minimal clicks.
+                    Built for real teams, real pickups, and less friction.
                   </div>
                 </div>
               </div>
@@ -162,7 +162,7 @@ export default function DashboardShell({ children }: { children: React.ReactNode
             </div>
           </header>
 
-          <main className="px-4 sm:px-6 py-6 sm:py-8">
+          <main className="px-4 sm:px-7 py-7 sm:py-9">
             {children}
           </main>
         </div>

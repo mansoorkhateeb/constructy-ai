@@ -36,10 +36,10 @@ export default function MarketplacePage() {
   })
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen gradient-bg noise-overlay">
       {/* Header */}
       <header className="sticky top-0 z-50 glass border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="app-container h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold">
             <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
               <Recycle className="w-5 h-5 text-white" />
@@ -63,29 +63,29 @@ export default function MarketplacePage() {
         </div>
       </header>
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
+      <main className="app-container py-7 sm:py-9">
         {/* Title Section */}
-        <div className="mb-6">
-          <h1 className="text-2xl sm:text-3xl font-bold mb-2">Marketplace</h1>
-          <p className="text-sm text-muted-foreground">Browse {filtered.length} listings from sellers</p>
+        <div className="mb-7">
+          <h1 className="text-2xl sm:text-3xl font-bold mb-2 title-section">Marketplace</h1>
+          <p className="text-sm body-soft">Browse {filtered.length} live listings with richer context and cleaner decisions.</p>
         </div>
 
         {/* Search Bar */}
-        <div className="mb-6">
+        <div className="mb-7">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-muted-foreground" />
-            <input
-              type="text"
-              placeholder="Search materials..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="w-full pl-10 pr-4 py-2 sm:py-3 rounded-lg border border-border bg-card text-foreground placeholder:text-muted-foreground focus:outline-none focus:ring-2 focus:ring-primary/50"
-            />
+              <input
+                type="text"
+                placeholder="Search materials..."
+                value={searchQuery}
+                onChange={(e) => setSearchQuery(e.target.value)}
+                className="w-full pl-10 pr-4 py-2 sm:py-3 input-soft text-foreground placeholder:text-muted-foreground"
+              />
+            </div>
           </div>
-        </div>
 
         {/* Category Filters - Mobile Scrollable */}
-        <div className="mb-6 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
+        <div className="mb-7 overflow-x-auto -mx-4 px-4 sm:mx-0 sm:px-0">
           <div className="flex gap-2 min-w-min sm:flex-wrap">
             {CATEGORIES.map(cat => (
               <Button
@@ -116,10 +116,10 @@ export default function MarketplacePage() {
             </Link>
           </Card>
         ) : (
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
             {filtered.map((listing) => (
               <Link key={listing.listing_id} href={`/marketplace/${listing.listing_id}`}>
-                <Card className="h-full hover:border-primary/50 hover:shadow-md transition-smooth cursor-pointer">
+                <Card className="h-full frost-card interactive-tilt cursor-pointer">
                   <CardContent className="p-4 sm:p-5 h-full flex flex-col justify-between">
                     {/* Header */}
                     <div className="mb-3">

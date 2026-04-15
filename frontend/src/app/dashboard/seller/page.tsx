@@ -93,8 +93,8 @@ export default function SellerListingsPage() {
     <div className="space-y-6">
       <div className="flex flex-col md:flex-row md:items-end md:justify-between gap-3">
         <div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Listings</h1>
-          <p className="text-sm text-muted-foreground mt-1">Manage your marketplace listings and inquiries.</p>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight font-heading">Listings</h1>
+          <p className="text-sm text-muted-foreground mt-1">Manage listings and inquiries with a more conversational, focused layout.</p>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <Link href="/marketplace/new" className="hidden sm:block">
@@ -106,7 +106,7 @@ export default function SellerListingsPage() {
         </div>
       </div>
 
-      <Card>
+      <Card className="frost-card">
         <CardHeader>
           <CardTitle>Seller identity</CardTitle>
           <CardDescription>Use your phone to load listings fast.</CardDescription>
@@ -117,7 +117,7 @@ export default function SellerListingsPage() {
             <div className="relative mt-2">
               <Phone className="h-4 w-4 text-muted-foreground absolute left-3 top-1/2 -translate-y-1/2" />
               <input
-                className="w-full h-10 rounded-xl border border-input bg-background pl-9 pr-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                className="w-full h-10 input-soft pl-9 pr-3 text-sm"
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
               />
@@ -130,25 +130,25 @@ export default function SellerListingsPage() {
       </Card>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
-        <Card>
+        <Card className="frost-card">
           <CardContent className="p-5">
             <p className="text-sm text-muted-foreground">Total listings</p>
             <p className="text-2xl font-bold mt-2">{rows.length}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="frost-card">
           <CardContent className="p-5">
             <p className="text-sm text-muted-foreground">Active</p>
             <p className="text-2xl font-bold mt-2">{activeCount}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="frost-card">
           <CardContent className="p-5">
             <p className="text-sm text-muted-foreground">Sold</p>
             <p className="text-2xl font-bold mt-2">{soldCount}</p>
           </CardContent>
         </Card>
-        <Card>
+        <Card className="frost-card">
           <CardContent className="p-5">
             <div className="flex items-center justify-between">
               <p className="text-sm text-muted-foreground">Estimated net</p>
@@ -167,7 +167,7 @@ export default function SellerListingsPage() {
         <div className="rounded-2xl border border-secondary/20 bg-secondary/10 p-4 text-sm">{boostMessage}</div>
       ) : null}
 
-      <Card>
+      <Card className="frost-card">
         <CardHeader>
           <CardTitle>Listings</CardTitle>
           <CardDescription>Scan, update status, and boost.</CardDescription>
@@ -185,7 +185,7 @@ export default function SellerListingsPage() {
             </div>
           ) : (
             rows.map((r) => (
-              <div key={r.listing_id} className="rounded-2xl border border-border bg-card/60 p-4">
+              <div key={r.listing_id} className="rounded-3xl border border-border bg-card/60 p-4">
                 <div className="flex flex-col md:flex-row md:items-center gap-3">
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2">
@@ -230,7 +230,7 @@ export default function SellerListingsPage() {
         </CardContent>
       </Card>
 
-      <Card>
+      <Card className="frost-card">
         <CardHeader>
           <CardTitle>Buyer inquiries</CardTitle>
           <CardDescription>Recent inbound buyer messages.</CardDescription>

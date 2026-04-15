@@ -188,7 +188,7 @@ export default function NewMarketplaceListingPage() {
           Create Marketplace Listing
         </Typography>
         <Typography color="text.secondary" mb={3}>
-          Listing form is pre-filled from batch analysis to minimize typing.
+          Listing form is pre-filled from batch analysis so publishing feels effortless.
         </Typography>
 
         {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
@@ -199,7 +199,7 @@ export default function NewMarketplaceListingPage() {
 
         <Grid container spacing={3}>
           <Grid item xs={12} md={8}>
-            <Card sx={{ borderRadius: 3 }}>
+            <Card sx={{ borderRadius: 4 }}>
               <CardHeader title="Listing Form" />
               <CardContent>
                 <Stack spacing={2.5}>
@@ -356,7 +356,7 @@ export default function NewMarketplaceListingPage() {
           </Grid>
 
           <Grid item xs={12} md={4}>
-            <Paper elevation={2} sx={{ p: 2.5, borderRadius: 3, position: 'sticky', top: 92 }}>
+            <Paper elevation={2} sx={{ p: 2.5, borderRadius: 4, position: 'sticky', top: 92 }}>
               <Typography variant="h6" fontWeight={700} gutterBottom>
                 Quick Summary
               </Typography>

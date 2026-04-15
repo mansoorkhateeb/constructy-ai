@@ -63,9 +63,9 @@ export default function RoutesPage() {
               <Compass className="w-3 h-3 mr-1" />
               Smart Navigation
             </Badge>
-            <h1 className="text-3xl font-black">Where do you want to go?</h1>
+            <h1 className="text-3xl font-black font-heading">Where do you want to go?</h1>
             <p className="text-muted-foreground mt-1">
-              Quick launchpad for demoing every workflow without hunting menus.
+              Your personal launchpad for every workflow without menu friction.
             </p>
           </div>
 

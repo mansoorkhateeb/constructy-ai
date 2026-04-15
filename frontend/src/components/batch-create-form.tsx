@@ -353,9 +353,9 @@ export default function BatchCreateForm({
             <ChevronRight className="h-3.5 w-3.5" />
             <span className="font-semibold text-foreground">{stepLabel}</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-2">Make a batch in under a minute</h1>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight mt-2 font-heading">Make a batch in under a minute</h1>
           <p className="text-sm text-muted-foreground mt-1">
-            Minimal typing. Smart defaults. You’ll get a confirmation + blockchain reference at the end.
+            Minimal typing, better guidance, and a friendlier flow from photo to publish.
           </p>
         </div>
         <div className="flex items-center gap-2">
@@ -515,11 +515,11 @@ export default function BatchCreateForm({
 
                   <div>
                     <label className="text-sm font-semibold">Subcategory</label>
-                    <input
-                      className="mt-2 w-full h-10 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
-                      value={subcategory}
-                      onChange={(e) => setSubcategory(e.target.value)}
-                      list="subcategories"
+                      <input
+                        className="mt-2 w-full h-10 input-soft px-3 text-sm"
+                        value={subcategory}
+                        onChange={(e) => setSubcategory(e.target.value)}
+                        list="subcategories"
                       placeholder="Start typing…"
                     />
                     <datalist id="subcategories">
@@ -588,7 +588,7 @@ export default function BatchCreateForm({
                   <div>
                     <label className="text-sm font-semibold">Location</label>
                     <input
-                      className="mt-2 w-full h-10 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+                      className="mt-2 w-full h-10 input-soft px-3 text-sm"
                       value={location}
                       onChange={(e) => setLocation(e.target.value)}
                       list="locations"
@@ -691,7 +691,7 @@ export default function BatchCreateForm({
                               <label className="text-sm font-semibold">{label}</label>
                               <input
                                 type={isDate ? 'date' : 'text'}
-                                className="mt-2 w-full h-10 rounded-xl border border-input bg-background px-3 text-sm"
+                                className="mt-2 w-full h-10 input-soft px-3 text-sm"
                                 value={String(cpcbDetails[key] ?? '')}
                                 placeholder={key === 'waste_category' ? wasteCategoryByPrimary[primaryCategory] : undefined}
                                 onChange={(e) => setCpcbField(key, e.target.value)}

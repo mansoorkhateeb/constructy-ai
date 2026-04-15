@@ -1,17 +1,17 @@
 'use client'
 
 import Link from 'next/link'
-import { Recycle, ArrowRight, Zap, TrendingUp, Shield, MapPin, ChevronRight, Smartphone } from 'lucide-react'
+import { Recycle, ArrowRight, Zap, TrendingUp, Shield, MapPin, Smartphone, HeartHandshake } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { Card, CardContent } from '@/components/ui/card'
 
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen gradient-bg noise-overlay">
       {/* Mobile-First Header */}
       <header className="sticky top-0 z-50 glass border-b border-border">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+        <div className="app-container h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold">
             <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
               <Recycle className="w-5 h-5 text-white" />
@@ -35,24 +35,24 @@ export default function LandingPage() {
       </header>
 
       {/* Hero Section - Mobile First */}
-      <section className="px-4 sm:px-6 py-12 sm:py-20">
-        <div className="max-w-7xl mx-auto">
-          <div className="grid md:grid-cols-2 gap-8 items-center">
+      <section className="py-12 sm:py-20">
+        <div className="app-container">
+          <div className="grid md:grid-cols-2 gap-10 items-center">
             {/* Text Content */}
-            <div className="space-y-6 order-2 md:order-1">
-              <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 border border-primary/20 w-fit">
+            <div className="space-y-7 order-2 md:order-1">
+              <div className="kicker w-fit">
                 <Zap className="w-4 h-4 text-primary" />
-                <span className="text-sm font-medium text-primary">Your Waste Marketplace</span>
+                <span>Built for people behind the projects</span>
               </div>
 
-              <div className="space-y-2">
-                <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight">
-                  Sell Waste,<br />Make Money
-                </h1>
-                <p className="text-base sm:text-lg text-muted-foreground leading-relaxed">
-                  Connect with buyers instantly. Fair prices. Real transactions. Zero hassle.
-                </p>
-              </div>
+              <div className="space-y-3">
+                  <h1 className="text-3xl sm:text-4xl md:text-5xl font-bold leading-tight title-display">
+                    Turn site waste into<br />steady revenue
+                  </h1>
+                  <p className="text-base sm:text-lg body-soft">
+                    A calmer, cleaner workflow for sellers and buyers - list faster, close better, and keep materials in circulation.
+                  </p>
+                </div>
 
               <div className="flex flex-col sm:flex-row gap-3">
                 <Link href="/dashboard/new-batch" className="flex-1 sm:flex-none">
@@ -89,7 +89,7 @@ export default function LandingPage() {
             <div className="order-1 md:order-2">
               <div className="relative">
                 {/* Floating Card 1 */}
-                <Card className="p-4 sm:p-6 mb-4 shadow-lg hover:shadow-lg transition-smooth">
+                <Card className="p-4 sm:p-6 mb-4 frost-card interactive-tilt">
                   <CardContent className="p-0 space-y-3">
                     <div className="flex items-start justify-between">
                       <div>
@@ -106,7 +106,7 @@ export default function LandingPage() {
                 </Card>
 
                 {/* Floating Card 2 */}
-                <Card className="p-4 sm:p-6 shadow-lg hover:shadow-lg transition-smooth">
+                <Card className="p-4 sm:p-6 frost-card interactive-tilt">
                   <CardContent className="p-0 space-y-3">
                     <div className="flex items-start justify-between">
                       <div>
@@ -128,11 +128,11 @@ export default function LandingPage() {
       </section>
 
       {/* Features Section */}
-      <section className="px-4 sm:px-6 py-12 sm:py-20 bg-muted/30">
-        <div className="max-w-7xl mx-auto">
+      <section className="py-12 sm:py-20">
+        <div className="app-container">
           <div className="text-center mb-10 sm:mb-16">
-            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3">Why Sellers Love Us</h2>
-            <p className="text-muted-foreground text-sm sm:text-base">Simple, fast, and fair pricing</p>
+            <h2 className="text-2xl sm:text-3xl md:text-4xl font-bold mb-3 title-section">Why teams stay with us</h2>
+            <p className="text-sm sm:text-base body-soft">Simple, transparent, and designed around your day on site</p>
           </div>
 
           <div className="grid sm:grid-cols-2 md:grid-cols-3 gap-4 sm:gap-6">
@@ -146,7 +146,7 @@ export default function LandingPage() {
             ].map((feature, i) => {
               const Icon = feature.icon
               return (
-                <Card key={i} className="p-5 sm:p-6 hover:border-primary/50 transition-smooth">
+                <Card key={i} className="p-5 sm:p-6 frost-card interactive-tilt">
                   <CardContent className="p-0 space-y-3">
                     <div className="w-10 h-10 rounded-lg bg-primary/10 flex items-center justify-center">
                       <Icon className="w-5 h-5 text-primary" />
@@ -164,12 +164,16 @@ export default function LandingPage() {
       </section>
 
       {/* CTA Section */}
-      <section className="px-4 sm:px-6 py-12 sm:py-20">
+      <section className="py-12 sm:py-20">
         <div className="max-w-4xl mx-auto">
-          <Card className="gradient-primary/5 border-primary/10 p-6 sm:p-10 text-center">
+          <Card className="p-6 sm:p-10 text-center section-shell">
             <CardContent className="p-0 space-y-4">
-              <h3 className="text-2xl sm:text-3xl font-bold">Ready to turn waste into profit?</h3>
-              <p className="text-muted-foreground text-sm sm:text-base">Join hundreds of sellers making ₹50K+ monthly</p>
+              <div className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-xs text-primary">
+                <HeartHandshake className="h-3.5 w-3.5" />
+                Personal support, practical tools
+              </div>
+              <h3 className="text-2xl sm:text-3xl font-bold font-heading">Ready to make waste your next income stream?</h3>
+              <p className="text-muted-foreground text-sm sm:text-base">Join growing seller networks already closing profitable circular deals.</p>
               <div className="flex flex-col sm:flex-row gap-3 justify-center pt-4">
                 <Link href="/dashboard/new-batch" className="flex-1 sm:flex-none">
                   <Button size="lg" className="w-full">Get Started Free</Button>
@@ -184,8 +188,8 @@ export default function LandingPage() {
       </section>
 
       {/* Footer */}
-      <footer className="px-4 sm:px-6 py-8 border-t border-border">
-        <div className="max-w-7xl mx-auto">
+      <footer className="py-8 border-t border-border bg-card/30 backdrop-blur-sm">
+        <div className="app-container">
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-6 mb-8">
             <div>
               <h4 className="font-semibold text-sm mb-3">Product</h4>

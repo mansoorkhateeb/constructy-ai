@@ -140,9 +140,9 @@ export default function AnalysisPage() {
               <Sparkles className="w-4 h-4" />
               <span className="text-sm font-medium">Final realistic decision</span>
             </div>
-            <h1 className="text-3xl font-bold">Batch Results</h1>
+            <h1 className="text-3xl font-bold font-heading">Batch Results</h1>
             <p className="text-muted-foreground">
-              Recommendation based on confirmed user inputs and rule-based valuation.
+              Recommendation grounded in your inputs, now presented for faster confident action.
             </p>
           </div>
 
@@ -201,7 +201,7 @@ export default function AnalysisPage() {
                   </a>
                 ) : null}
                 {batchRecord?.compliance_mode && (
-                    <div className="mt-4 rounded-xl p-3 bg-blue-500/10 border border-blue-500/20">
+                    <div className="mt-4 rounded-2xl p-3 bg-blue-500/10 border border-blue-500/20">
                     <div className="flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm">
                       <ShieldCheck className="w-4 h-4" />
                       Compliance Mode Enabled
@@ -214,7 +214,7 @@ export default function AnalysisPage() {
                         Export to CPCB Portal
                       </Button>
                       {batchRecord?.cpcb_details && (
-                        <div className="mt-3 rounded-lg bg-background/60 p-3 border border-border">
+                          <div className="mt-3 rounded-2xl bg-background/60 p-3 border border-border">
                           <p className="text-xs font-medium">CPCB Form Summary</p>
                           <p className="text-xs text-muted-foreground mt-1">
                             Authorization: {batchRecord.cpcb_details.authorization_number} • Manifest: {batchRecord.cpcb_details.manifest_number}
@@ -240,7 +240,7 @@ export default function AnalysisPage() {
             <CardContent>
               <div className="grid md:grid-cols-3 gap-4">
                 {buyers.map((b) => (
-                  <div key={b.id} className="rounded-2xl border border-border p-4 bg-card">
+                  <div key={b.id} className="rounded-3xl border border-border p-4 bg-card/80">
                     <p className="font-semibold">{b.name}</p>
                     <p className="text-xs text-muted-foreground mt-1">{b.material_accepted}</p>
                     <p className="text-sm mt-2">Price: ₹{b.price_per_ton}/ton</p>

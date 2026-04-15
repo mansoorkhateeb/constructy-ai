@@ -140,9 +140,9 @@ export default function MarketplaceDetailPage() {
               <CardTitle>Send Inquiry</CardTitle>
             </CardHeader>
             <CardContent className="space-y-3">
-              <input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} className="w-full rounded-xl border border-border p-3 bg-transparent" placeholder="Your name" />
-              <input value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} className="w-full rounded-xl border border-border p-3 bg-transparent" placeholder="Phone" />
-              <textarea value={message} onChange={(e) => setMessage(e.target.value)} className="w-full rounded-xl border border-border p-3 bg-transparent min-h-24" />
+              <input value={buyerName} onChange={(e) => setBuyerName(e.target.value)} className="w-full input-soft p-3 bg-transparent" placeholder="Your name" />
+              <input value={buyerPhone} onChange={(e) => setBuyerPhone(e.target.value)} className="w-full input-soft p-3 bg-transparent" placeholder="Phone" />
+              <textarea value={message} onChange={(e) => setMessage(e.target.value)} className="w-full input-soft p-3 bg-transparent min-h-24" />
               <Button className="rounded-2xl" onClick={sendInquiry} disabled={sending}>
                 <MessageCircle className="w-4 h-4 mr-1" />
                 {sending ? 'Sending...' : 'Send Inquiry'}

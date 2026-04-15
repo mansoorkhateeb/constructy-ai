@@ -46,12 +46,12 @@ const config: Config = {
       },
       borderRadius: {
         lg: 'var(--radius)',
-        md: 'calc(var(--radius) + 2px)',
-        sm: 'calc(var(--radius) - 2px)',
+        md: 'calc(var(--radius) - 2px)',
+        sm: 'calc(var(--radius) - 6px)',
       },
       fontFamily: {
         sans: ['Inter', 'sans-serif'],
-        heading: ['Inter', 'sans-serif'],
+        heading: ['var(--font-poppins)', 'Inter', 'sans-serif'],
       },
     },
   },
