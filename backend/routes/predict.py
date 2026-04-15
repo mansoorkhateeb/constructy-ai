@@ -1,42 +1,22 @@
 """
-POST /predict endpoint - OpenCLIP-style image prediction integration.
+POST /predict endpoint - proxy to model service (port 8001 by default).
 """
 
 from __future__ import annotations
 
-import sys
+import os
 import shutil
 import tempfile
 from pathlib import Path
-from typing import Any, Optional
+from typing import Any
 
 from fastapi import APIRouter, File, HTTPException, UploadFile
-from pydantic import BaseModel, Field
+from fastapi.responses import JSONResponse
+import requests
 
-router = APIRouter(prefix="/predict", tags=["Prediction"])
+router = APIRouter(tags=["Prediction"])
 
-_predictor: Optional[Any] = None
-_predictor_import_error: Optional[str] = None
-_predictor_cls: Optional[Any] = None
-
-_src_dir = Path(__file__).resolve().parents[1] / "src"
-if str(_src_dir) not in sys.path:
-    sys.path.append(str(_src_dir))
-
-try:  # pragma: no cover - depends on optional predictor module
-    from inference.predictor import Predictor as _LoadedPredictor
-
-    _predictor_cls = _LoadedPredictor
-except Exception as exc:  # pragma: no cover - explicit startup/runtime signal
-    _predictor_import_error = str(exc)
-
-
-class PredictResponse(BaseModel):
-    status: str = "success"
-    category: str
-    tags: list[str] = Field(default_factory=list)
-    confidence: float = 0.0
-    message: str
+MODEL_API_BASE_URL = os.getenv("MODEL_API_BASE_URL", "http://127.0.0.1:8001").rstrip("/")
 
 
 def _fallback_payload(seed: str) -> dict[str, Any]:
@@ -51,28 +31,16 @@ def _fallback_payload(seed: str) -> dict[str, Any]:
     idx = sum(ord(ch) for ch in seed) % len(categories)
     category = categories[idx]
     return {
+        "status": "success",
         "category": category,
         "tags": tags_map[category],
         "confidence": 0.41,
+        "message": f"Fallback prediction: {category}",
     }
 
 
-def _get_predictor() -> Any:
-    global _predictor
-    if _predictor is not None:
-        return _predictor
-    if _predictor_cls is None:
-        detail = "Predictor module unavailable. Ensure backend/src/inference/predictor.py exists."
-        if _predictor_import_error:
-            detail = f"{detail} Import error: {_predictor_import_error}"
-        raise RuntimeError(detail)
-    _predictor = _predictor_cls()
-    print("✅ OpenCLIP model loaded successfully for prediction")
-    return _predictor
-
-
-@router.post("", response_model=PredictResponse, summary="Predict waste category from uploaded image")
-async def predict_waste(file: UploadFile = File(...)) -> PredictResponse:
+@router.post("/predict", summary="Upload waste image and predict category + tags")
+async def predict_waste(file: UploadFile = File(...)):
     if not file.content_type or not file.content_type.startswith("image/"):
         raise HTTPException(status_code=400, detail="Uploaded file must be an image")
 
@@ -82,52 +50,46 @@ async def predict_waste(file: UploadFile = File(...)) -> PredictResponse:
         temp_path = Path(tmp.name)
 
     try:
-        fallback_reason: Optional[str] = None
         try:
-            predictor = _get_predictor()
-            result = predictor.predict(str(temp_path))
-        except RuntimeError as exc:
-            fallback_reason = str(exc)
-            result = _fallback_payload(file.filename or "fallback")
+            with temp_path.open("rb") as fh:
+                response = requests.post(
+                    f"{MODEL_API_BASE_URL}/predict",
+                    files={"file": (file.filename or temp_path.name, fh, file.content_type or "image/jpeg")},
+                    timeout=45,
+                )
+            if response.status_code == 200:
+                return JSONResponse(content=response.json())
+            raise RuntimeError(f"Model service returned {response.status_code}: {response.text}")
         except Exception as exc:
-            fallback_reason = f"Predictor runtime error: {str(exc)}"
-            result = _fallback_payload(file.filename or "fallback")
-
-        category = str(result.get("category", "Unknown"))
-        tags_raw = result.get("tags", [])
-        if isinstance(tags_raw, list):
-            tags = [str(tag) for tag in tags_raw]
-        elif tags_raw is None:
-            tags = []
-        else:
-            tags = [str(tags_raw)]
-        confidence = round(float(result.get("confidence", 0.0)), 4)
-
-        return PredictResponse(
-            status="success",
-            category=category,
-            tags=tags,
-            confidence=confidence,
-            message=(
-                f"Detected as {category}"
-                if fallback_reason is None
-                else f"Fallback prediction: {category}. {fallback_reason}"
-            ),
-        )
-    except Exception as exc:
-        raise HTTPException(status_code=500, detail=f"Prediction error: {str(exc)}")
+            fallback = _fallback_payload(file.filename or "fallback")
+            fallback["message"] = f"{fallback['message']}. Model proxy error: {str(exc)}"
+            return JSONResponse(content=fallback)
     finally:
         temp_path.unlink(missing_ok=True)
 
 
-@router.get("/health", summary="Prediction service health")
-async def predict_health() -> dict[str, Any]:
-    ready = _predictor is not None or _predictor_cls is not None
+@router.get("/predict/health", summary="Prediction proxy health")
+async def predict_health():
+    model_ok = False
+    model_health: dict[str, Any] = {}
+    error: str | None = None
+    try:
+        response = requests.get(f"{MODEL_API_BASE_URL}/health", timeout=10)
+        model_ok = response.status_code == 200
+        if model_ok:
+            model_health = response.json()
+        else:
+            error = f"Model health returned {response.status_code}"
+    except Exception as exc:
+        error = str(exc)
+
     return {
         "status": "ok",
-        "model": "OpenCLIP Zero-Shot",
-        "predictor_ready": ready,
+        "proxy": "backend",
+        "model_api_base_url": MODEL_API_BASE_URL,
+        "model_reachable": model_ok,
+        "model_health": model_health,
         "fallback_enabled": True,
-        "import_error": _predictor_import_error,
+        "error": error,
     }
 
