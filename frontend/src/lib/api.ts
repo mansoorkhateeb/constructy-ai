@@ -1,6 +1,213 @@
-// API client for Circular Intelligence Platform
+// API client for Technotsav CDW Platform
+// Updated for final realistic MVP - Caveat fixes applied
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000'
+
+// ========== NEW TYPES (Final MVP) ==========
+
+export type PrimaryCategory = 'Concrete' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
+export type TagLevel = 'Low' | 'Medium' | 'High'
+
+export interface AISuggestion {
+  subcategory: string
+  metal_presence: TagLevel
+  contamination: TagLevel
+  confidence: number // 0-1
+  reasoning: string
+}
+
+export interface ClassifyRequest {
+  primary_category: PrimaryCategory
+  image_base64?: string
+}
+
+export interface ClassifyResponse {
+  suggestion: AISuggestion
+  available_subcategories: string[]
+}
+
+export interface DecideRequest {
+  primary_category: PrimaryCategory
+  subcategory: string
+  metal_presence: TagLevel
+  contamination: TagLevel
+  quantity_tons: number
+}
+
+export interface DecisionResult {
+  action: string // Reuse/Recycle/Dispose
+  reasoning: string
+  economic_value_inr: number
+  co2_savings_kg: number
+}
+
+export interface NearbyBuyer {
+  id: number
+  name: string
+  phone: string
+  price_per_ton: number
+  material_accepted: string
+  distance_km: number
+}
+
+export interface DecideResponse {
+  decision: DecisionResult
+  nearby_buyers: NearbyBuyer[]
+}
+
+export interface CreateBatchRequest {
+  primary_category: PrimaryCategory
+  subcategory: string
+  metal_presence: TagLevel
+  contamination: TagLevel
+  quantity_tons: number
+  location?: string
+  compliance_mode?: boolean
+}
+
+export interface BatchRecord {
+  batch_id: string
+  qr_data: string
+  decision: DecisionResult
+  compliance_mode: boolean
+  blockchain_hash?: string
+}
+
+export interface MarketplaceCreateRequest {
+  batch_id: string
+  title: string
+  description: string
+  primary_category: PrimaryCategory
+  subcategory: string
+  quantity_tons: number
+  location: string
+  seller_name: string
+  seller_phone: string
+  asking_price_inr?: number
+  suggested_price_inr: number
+  compliance_mode?: boolean
+  dpp_enabled?: boolean
+  blockchain_hash?: string
+  photo_url?: string
+}
+
+export interface MarketplaceListing {
+  listing_id: string
+  batch_id: string
+  title: string
+  description: string
+  primary_category: PrimaryCategory
+  subcategory: string
+  quantity_tons: number
+  location: string
+  seller_name: string
+  seller_phone: string
+  asking_price_inr: number
+  suggested_price_inr: number
+  compliance_mode: boolean
+  dpp_enabled: boolean
+  blockchain_hash?: string
+  photo_url?: string
+  is_boosted: boolean
+  boost_expires_at?: string
+  boost_fee_inr?: number
+  status: string
+  created_at: string
+}
+
+export interface MarketplaceListResponse {
+  count: number
+  listings: MarketplaceListing[]
+}
+
+export interface MarketplaceInquiryRequest {
+  buyer_name: string
+  buyer_phone: string
+  message: string
+}
+
+export interface MarketplaceInquiryResponse {
+  listing_id: string
+  status: string
+  contact_phone: string
+  inquiry_id: string
+  created_at: string
+}
+
+export interface MarketplaceInquiry {
+  inquiry_id: string
+  listing_id: string
+  buyer_name: string
+  buyer_phone: string
+  message: string
+  created_at: string
+}
+
+export interface MarketplaceInquiryListResponse {
+  count: number
+  inquiries: MarketplaceInquiry[]
+}
+
+export interface ListingStatusResponse {
+  listing_id: string
+  status: string
+}
+
+export interface ListingBoostRequest {
+  days?: number
+  fee_inr?: number
+  plan?: string
+}
+
+export interface ListingBoostResponse {
+  listing_id: string
+  status: string
+  is_boosted: boolean
+  boost_expires_at: string
+  boost_fee_inr: number
+  plan: string
+}
+
+export interface DPPRegisterRequest {
+  batch_id: string
+  listing_id?: string
+  material_category: string
+  quantity_tons: number
+  location: string
+  owner: string
+  blockchain_hash?: string
+}
+
+export interface DPPRecord {
+  dpp_id: string
+  batch_id: string
+  listing_id?: string
+  material_category: string
+  quantity_tons: number
+  location: string
+  owner: string
+  blockchain_hash?: string
+  chain_tx_hash?: string
+  chain_block_hash?: string
+  chain_storage_ref?: string
+  chain_verified: boolean
+  verification_status: string
+  created_at: string
+}
+
+export interface DPPVerifyResponse {
+  dpp_id: string
+  found: boolean
+  chain_valid: boolean
+  tx_hash?: string
+  block_hash?: string
+  block_index?: number
+  timestamp?: string
+  storage_ref?: string
+  verified: boolean
+}
+
+// ========== LEGACY TYPES (backwards compatibility) ==========
 
 // Types matching API schema
 export type WasteType = 'Concrete' | 'Steel' | 'Wood' | 'Brick'
@@ -53,6 +260,18 @@ export interface RecommendResponse {
   route: RouteResult
   estimated_value: number
   co2_saved: string
+  blockchain: BlockchainProof
+}
+
+export interface BlockchainProof {
+  tx_hash: string
+  block_hash: string
+  previous_hash: string
+  block_index: number
+  timestamp: string
+  status: string
+  verification_passed: boolean
+  storage_ref?: string
 }
 
 export interface RecyclerFacility {
@@ -142,6 +361,106 @@ class ApiClient {
     const endpoint = query ? `/recyclers?${query}` : '/recyclers'
     
     return this.request<RecyclerFacility[]>(endpoint)
+  }
+
+  // ========== NEW ENDPOINTS (Final MVP) ==========
+
+  // Get AI suggestion for subcategory
+  async classify(data: ClassifyRequest): Promise<ClassifyResponse> {
+    return this.request<ClassifyResponse>('/classify', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // Get decision with economic value
+  async decide(data: DecideRequest): Promise<DecideResponse> {
+    return this.request<DecideResponse>('/decide', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  // Create batch record with QR
+  async createBatch(data: CreateBatchRequest): Promise<BatchRecord> {
+    return this.request<BatchRecord>('/create-batch', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async createMarketplaceListing(data: MarketplaceCreateRequest): Promise<MarketplaceListing> {
+    return this.request<MarketplaceListing>('/marketplace/listings', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getMarketplaceListings(params?: {
+    category?: string
+    location?: string
+    include_inactive?: boolean
+    seller_phone?: string
+  }): Promise<MarketplaceListResponse> {
+    const searchParams = new URLSearchParams()
+    if (params?.category) searchParams.append('category', params.category)
+    if (params?.location) searchParams.append('location', params.location)
+    if (params?.include_inactive) searchParams.append('include_inactive', 'true')
+    if (params?.seller_phone) searchParams.append('seller_phone', params.seller_phone)
+    const query = searchParams.toString()
+    const endpoint = query ? `/marketplace/listings?${query}` : '/marketplace/listings'
+    return this.request<MarketplaceListResponse>(endpoint)
+  }
+
+  async getMarketplaceListing(listingId: string): Promise<MarketplaceListing> {
+    return this.request<MarketplaceListing>(`/marketplace/listings/${listingId}`)
+  }
+
+  async createMarketplaceInquiry(
+    listingId: string,
+    data: MarketplaceInquiryRequest
+  ): Promise<MarketplaceInquiryResponse> {
+    return this.request<MarketplaceInquiryResponse>(`/marketplace/listings/${listingId}/inquiry`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getMarketplaceInquiries(params?: { listing_id?: string; seller_phone?: string }): Promise<MarketplaceInquiryListResponse> {
+    const searchParams = new URLSearchParams()
+    if (params?.listing_id) searchParams.append('listing_id', params.listing_id)
+    if (params?.seller_phone) searchParams.append('seller_phone', params.seller_phone)
+    const query = searchParams.toString()
+    const endpoint = query ? `/marketplace/inquiries?${query}` : '/marketplace/inquiries'
+    return this.request<MarketplaceInquiryListResponse>(endpoint)
+  }
+
+  async markMarketplaceListingSold(listingId: string): Promise<ListingStatusResponse> {
+    return this.request<ListingStatusResponse>(`/marketplace/listings/${listingId}/mark-sold`, {
+      method: 'POST',
+    })
+  }
+
+  async boostMarketplaceListing(listingId: string, data: ListingBoostRequest): Promise<ListingBoostResponse> {
+    return this.request<ListingBoostResponse>(`/marketplace/listings/${listingId}/boost`, {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async registerDpp(data: DPPRegisterRequest): Promise<DPPRecord> {
+    return this.request<DPPRecord>('/dpp/register', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getDppByBatch(batchId: string): Promise<DPPRecord> {
+    return this.request<DPPRecord>(`/dpp/batch/${batchId}`)
+  }
+
+  async verifyDpp(dppId: string): Promise<DPPVerifyResponse> {
+    return this.request<DPPVerifyResponse>(`/dpp/verify/${dppId}`)
   }
 }
 

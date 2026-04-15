@@ -1,31 +1,23 @@
 'use client'
 
+// Updated for final realistic MVP - Caveat fixes applied
 import { useState, useCallback } from 'react'
-import { 
-  api, 
-  AnalyzeRequest, 
-  AnalyzeResponse, 
-  RecommendResponse,
-  RecyclerFacility,
-  MaterialFingerprint
-} from '@/lib/api'
+import { api, ClassifyRequest, ClassifyResponse, DecideRequest, DecideResponse, CreateBatchRequest, BatchRecord } from '@/lib/api'
 
-// Hook for analyzing waste material
-export function useAnalyze() {
+export function useClassify() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [data, setData] = useState<AnalyzeResponse | null>(null)
+  const [data, setData] = useState<ClassifyResponse | null>(null)
 
-  const analyze = useCallback(async (request: AnalyzeRequest) => {
+  const classify = useCallback(async (request: ClassifyRequest) => {
     setLoading(true)
     setError(null)
-    
     try {
-      const response = await api.analyze(request)
+      const response = await api.classify(request)
       setData(response)
       return response
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Analysis failed'
+      const message = err instanceof Error ? err.message : 'Classification failed'
       setError(message)
       throw err
     } finally {
@@ -33,30 +25,23 @@ export function useAnalyze() {
     }
   }, [])
 
-  const reset = useCallback(() => {
-    setData(null)
-    setError(null)
-  }, [])
-
-  return { analyze, loading, error, data, reset }
+  return { classify, loading, error, data }
 }
 
-// Hook for getting recommendations
-export function useRecommend() {
+export function useDecide() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [data, setData] = useState<RecommendResponse | null>(null)
+  const [data, setData] = useState<DecideResponse | null>(null)
 
-  const recommend = useCallback(async (fingerprint: MaterialFingerprint, location?: { lat: number; lng: number }) => {
+  const decide = useCallback(async (request: DecideRequest) => {
     setLoading(true)
     setError(null)
-    
     try {
-      const response = await api.recommend({ fingerprint, location })
+      const response = await api.decide(request)
       setData(response)
       return response
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Recommendation failed'
+      const message = err instanceof Error ? err.message : 'Decision failed'
       setError(message)
       throw err
     } finally {
@@ -64,34 +49,23 @@ export function useRecommend() {
     }
   }, [])
 
-  const reset = useCallback(() => {
-    setData(null)
-    setError(null)
-  }, [])
-
-  return { recommend, loading, error, data, reset }
+  return { decide, loading, error, data }
 }
 
-// Hook for fetching recyclers
-export function useRecyclers() {
+export function useCreateBatch() {
   const [loading, setLoading] = useState(false)
   const [error, setError] = useState<string | null>(null)
-  const [data, setData] = useState<RecyclerFacility[]>([])
+  const [data, setData] = useState<BatchRecord | null>(null)
 
-  const fetchRecyclers = useCallback(async (params?: {
-    material?: string
-    sortBy?: string
-    limit?: number
-  }) => {
+  const createBatch = useCallback(async (request: CreateBatchRequest) => {
     setLoading(true)
     setError(null)
-    
     try {
-      const response = await api.getRecyclers(params)
+      const response = await api.createBatch(request)
       setData(response)
       return response
     } catch (err) {
-      const message = err instanceof Error ? err.message : 'Failed to fetch recyclers'
+      const message = err instanceof Error ? err.message : 'Batch creation failed'
       setError(message)
       throw err
     } finally {
@@ -99,24 +73,6 @@ export function useRecyclers() {
     }
   }, [])
 
-  return { fetchRecyclers, loading, error, data }
+  return { createBatch, loading, error, data }
 }
 
-// Hook for health check
-export function useHealthCheck() {
-  const [status, setStatus] = useState<'checking' | 'online' | 'offline'>('checking')
-
-  const check = useCallback(async () => {
-    setStatus('checking')
-    try {
-      await api.healthCheck()
-      setStatus('online')
-      return true
-    } catch {
-      setStatus('offline')
-      return false
-    }
-  }, [])
-
-  return { check, status }
-}

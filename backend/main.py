@@ -17,31 +17,40 @@ from fastapi.middleware.cors import CORSMiddleware
 from routes.analyze import router as analyze_router
 from routes.recommendation import router as recommendation_router
 from routes.recyclers import router as recyclers_router
+from routes.web3 import router as web3_router
+from routes.classify import router as classify_router
+from routes.decide import router as decide_router
+from routes.batch import router as batch_router
+from routes.marketplace import router as marketplace_router
+from routes.dpp import router as dpp_router
 
 
 # Initialize FastAPI application
 app = FastAPI(
-    title="Circular Intelligence Platform",
+    title="Technotsav - Construction Waste Management",
     description="""
-    ## Construction Waste Decision Intelligence Engine
+    ## Realistic CDW Decision Engine
     
-    This platform analyzes construction waste materials and provides:
+    Updated for final realistic MVP - Caveat fixes applied
     
-    - **Material Fingerprinting**: Assess purity, contamination, and reuse potential
-    - **Smart Recommendations**: Get optimal handling actions (reuse/recycle/dispose)
-    - **Route Optimization**: Find the best recycling facilities based on location and efficiency
-    - **Impact Metrics**: Estimate recovery value and CO2 savings
+    This platform helps construction & demolition waste handlers classify
+    materials and receive rule-based recommendations with economic values.
     
-    ### Supported Materials
-    - Concrete
-    - Steel
-    - Wood
-    - Brick
+    ### NEW Endpoints (Final MVP)
+    - **POST /classify**: Get AI suggestion for material subcategory (CDW-Seg)
+    - **POST /decide**: Get decision (Reuse/Recycle/Dispose) with ₹ value
+    - **POST /create-batch**: Create batch record with QR + optional blockchain
+    
+    ### LEGACY Endpoints (backwards compatibility)
+    - **POST /analyze**: Material fingerprinting (deprecated)
+    - **POST /recommend**: Full recommendation (deprecated)
+    - **GET /recyclers**: Facility list (deprecated)
+    - **GET /web3/ledger**: Blockchain ledger (optional)
     """,
-    version="1.0.0",
+    version="2.0.0",
     contact={
-        "name": "Hackathon Team",
-        "email": "team@hackathon.dev"
+        "name": "Technotsav Team",
+        "email": "team@technotsav.dev"
     },
     license_info={
         "name": "MIT License"
@@ -58,10 +67,18 @@ app.add_middleware(
 )
 
 
-# Include routers
+# Include NEW routers (Final MVP)
+app.include_router(classify_router)
+app.include_router(decide_router)
+app.include_router(batch_router)
+app.include_router(marketplace_router)
+app.include_router(dpp_router)
+
+# Include LEGACY routers (backwards compatibility)
 app.include_router(analyze_router)
 app.include_router(recommendation_router)
 app.include_router(recyclers_router)
+app.include_router(web3_router)
 
 
 @app.get("/", tags=["Root"])
@@ -71,9 +88,14 @@ async def root():
     """
     return {
         "message": "Welcome to Circular Intelligence Platform",
-        "version": "1.0.0",
+        "version": "2.0.0",
         "description": "Construction Waste Decision Intelligence Engine",
         "endpoints": {
+            "classify": "/classify - AI suggestion only",
+            "decide": "/decide - Rule-based decision with value",
+            "create_batch": "/create-batch - Create batch with QR and optional blockchain",
+            "marketplace": "/marketplace/listings - OLX mode listings",
+            "dpp": "/dpp/register - Mock DPP record for compliance mode",
             "analyze": "/analyze - Analyze waste material",
             "recommend": "/recommend - Get handling recommendations",
             "recyclers": "/recyclers - List recycling facilities",
@@ -91,8 +113,8 @@ async def health_check():
     """
     return {
         "status": "healthy",
-        "service": "Circular Intelligence Platform",
-        "version": "1.0.0"
+        "service": "Technotsav CDW Platform",
+        "version": "2.0.0"
     }
 
 

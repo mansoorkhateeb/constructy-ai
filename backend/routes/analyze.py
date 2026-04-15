@@ -1,4 +1,4 @@
-"""Analyze Route - endpoint for waste analysis."""
+"""Analyze Route - endpoint for waste analysis (deprecated)."""
 from fastapi import APIRouter, HTTPException
 from models.waste import WasteInput, AnalyzeResponse
 from services.fingerprint import generate_fingerprint
@@ -8,7 +8,12 @@ router = APIRouter(prefix="/analyze", tags=["Analysis"])
 
 @router.post("", response_model=AnalyzeResponse, summary="Analyze waste material")
 async def analyze_waste(waste_input: WasteInput) -> AnalyzeResponse:
-    """Analyze construction waste and generate material fingerprint."""
+    """Analyze construction waste and generate material fingerprint.
+
+    Deprecated in final MVP. Prefer POST /classify + POST /decide.
+    """
+    # Updated for final realistic MVP - Caveat fixes applied
+    # Legacy heavy-style fingerprint flow retained for backwards compatibility.
     try:
         fingerprint = generate_fingerprint(waste_input)
         input_summary = {

@@ -1,0 +1,58 @@
+[
+  {
+    "index": 0,
+    "timestamp": "2026-04-15T03:19:13+00:00",
+    "previous_hash": "0000000000000000000000000000000000000000000000000000000000000000",
+    "tx_hash": "653e9ae3be56c0ad56409e84420b8573f7a9089308e1875f5bdbb512f74556ac",
+    "block_hash": "de441005858f05a9715728f2156964a8ac6f2040dac9dc6b0cc102de60477a64",
+    "storage_ref": "cid-653e9ae3be56c0ad56409e84",
+    "payload": {
+      "event": "genesis",
+      "note": "Construction waste transparency ledger initialized"
+    }
+  },
+  {
+    "index": 1,
+    "timestamp": "2026-04-15T03:19:13+00:00",
+    "previous_hash": "de441005858f05a9715728f2156964a8ac6f2040dac9dc6b0cc102de60477a64",
+    "tx_hash": "d96775f0e73af93bd2c1e299a17a5b58276264504f1f7522af7f5228bbd0c5f3",
+    "block_hash": "d9fc363cf971a85c0b0b2af0c46667e64f17f3141f63adb15691c5775512006d",
+    "storage_ref": "cid-d96775f0e73af93bd2c1e299",
+    "payload": {
+      "event": "dpp_registered",
+      "recorded_at": "2026-04-15T03:19:13+00:00",
+      "dpp": {
+        "dpp_id": "DPP-17243DE3CE",
+        "batch_id": "BATCH-20260415-983F5868",
+        "listing_id": "LST-F004038E31",
+        "material_category": "Other",
+        "quantity_tons": 46.6,
+        "location": "Mysuru",
+        "owner": "Site Contractor",
+        "blockchain_hash": null
+      }
+    }
+  },
+  {
+    "index": 2,
+    "timestamp": "2026-04-15T05:01:19+00:00",
+    "previous_hash": "d9fc363cf971a85c0b0b2af0c46667e64f17f3141f63adb15691c5775512006d",
+    "tx_hash": "596f9006b243f112ce038be5788c0339f760970a44f5b2f4871cdfc2fa573dce",
+    "block_hash": "e98cea01d45299be90c24658b9181a600f2adde09bbf99a1b3e7ab1a319f8699",
+    "storage_ref": "cid-596f9006b243f112ce038be5",
+    "payload": {
+      "event": "dpp_registered",
+      "recorded_at": "2026-04-15T05:01:19+00:00",
+      "dpp": {
+        "dpp_id": "DPP-D2F2E499FE",
+        "batch_id": "BATCH-20260415-8E826237",
+        "listing_id": "LST-E4396274A8",
+        "material_category": "Concrete",
+        "quantity_tons": 6.1,
+        "location": "Mysuru",
+        "owner": "Site Contractor",
+        "blockchain_hash": "0xe8088743f7042b54b4d5ae04fdc9d7335fa3843cb37dea18cc00570f86be6aef"
+      }
+    }
+  }
+]

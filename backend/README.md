@@ -32,8 +32,11 @@ backend/
 ```
 
 ## 🔌 API Endpoints
-- `POST /analyze` — Material fingerprint
-- `POST /recommend` — Full recommendation + routing
+- `POST /classify` — AI suggestion only (subcategory + tags)
+- `POST /decide` — Rule-based decision + value + nearby buyers
+- `POST /create-batch` — Batch record + QR payload + optional blockchain hash
+- `POST /analyze` — Legacy material fingerprint (deprecated)
+- `POST /recommend` — Legacy full recommendation (deprecated)
 - `GET /recyclers` — List recyclers
 - `GET /health` — Health check
 - `GET /docs` — Swagger UI
@@ -59,6 +62,7 @@ backend/
 - No database (in-memory/JSON data)
 
 ## ⚠️ Notes
-- All logic is rule-based, not ML.
-- No external APIs required.
-- For hackathon/demo use — extend as needed!
+- Updated for final realistic MVP - Caveat fixes applied
+- AI suggestion endpoint is PyTorch-ready with deterministic fallback.
+- Compliance blockchain write is optional and only used when compliance mode is enabled.
+- For hackathon/demo use — extend as needed.

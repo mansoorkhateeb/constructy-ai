@@ -1,0 +1,26 @@
+[
+  {
+    "inquiry_id": "INQ-93DF95811F",
+    "listing_id": "LST-87EB737744",
+    "buyer_name": "Buyer",
+    "buyer_phone": "+91-9000000001",
+    "message": "Interested in this batch. Please share pickup details.",
+    "created_at": "2026-04-15T02:36:19Z"
+  },
+  {
+    "inquiry_id": "INQ-F62C0C65A7",
+    "listing_id": "LST-AF4B0F33DD",
+    "buyer_name": "Buyer",
+    "buyer_phone": "+91-9000000001",
+    "message": "Interested in this batch. Please share pickup details.",
+    "created_at": "2026-04-15T03:01:11Z"
+  },
+  {
+    "inquiry_id": "INQ-0D477D4DDE",
+    "listing_id": "LST-38D0375ACA",
+    "buyer_name": "Buyer",
+    "buyer_phone": "+91-9000000001",
+    "message": "Interested in this batch. Please share pickup details.",
+    "created_at": "2026-04-15T03:04:08Z"
+  }
+]
