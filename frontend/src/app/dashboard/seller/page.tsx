@@ -10,6 +10,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { api, MarketplaceInquiry, MarketplaceListing } from '@/lib/api'
+import { calculatePotentialPayout, revenueModel } from '@/lib/revenue'
 
 const DEFAULT_PHONE = '+91-9000000000'
 
@@ -45,6 +46,22 @@ export default function SellerDashboardPage() {
 
   const activeCount = useMemo(() => rows.filter((r) => r.status === 'active').length, [rows])
   const soldCount = useMemo(() => rows.filter((r) => r.status === 'sold').length, [rows])
+  const revenueStats = useMemo(() => {
+    const soldListings = rows.filter((r) => r.status === 'sold')
+    const gross = soldListings.reduce((sum, listing) => sum + Number(listing.asking_price_inr || 0), 0)
+    const feeTotal = soldListings.reduce((sum, listing) => {
+      const breakdown = calculatePotentialPayout({
+        askingPriceInr: Number(listing.asking_price_inr || 0),
+        primaryCategory: listing.primary_category,
+      })
+      return sum + breakdown.totalFees
+    }, 0)
+    return {
+      gross,
+      feeTotal,
+      net: Math.max(0, gross - feeTotal),
+    }
+  }, [rows])
 
   const markSold = async (listingId: string) => {
     try {
@@ -93,6 +110,18 @@ export default function SellerDashboardPage() {
           </div>
           <h1 className="text-3xl font-black mb-2">Seller Dashboard</h1>
           <p className="text-muted-foreground mb-6">Manage your marketplace listings and mark completed sales.</p>
+          <Card className="rounded-3xl mb-6 frost-card border-emerald-500/30">
+            <CardContent className="p-5">
+              <p className="text-sm font-semibold mb-1">Business Revenue Model</p>
+              <p className="text-xs text-muted-foreground">
+                Convenience fee: <strong>{revenueModel.convenienceFeePercent}%</strong> per batch (max ₹{revenueModel.convenienceFeeCapInr.toLocaleString()}).
+                {' '}B2B seller commission: minimum {revenueModel.minimumB2bCommissionPercent}%, category-based.
+              </p>
+              <p className="text-xs text-muted-foreground mt-1">
+                Concrete 5% • Bricks-Masonry 5.5% • Wood 6% • Mixed 7% • Other 8%
+              </p>
+            </CardContent>
+          </Card>
 
           <Card className="rounded-3xl mb-6 frost-card">
             <CardHeader>
@@ -114,10 +143,13 @@ export default function SellerDashboardPage() {
             </CardContent>
           </Card>
 
-          <div className="grid md:grid-cols-3 gap-4 mb-6">
+          <div className="grid md:grid-cols-3 lg:grid-cols-6 gap-4 mb-6">
             <Card className="rounded-3xl frost-card"><CardContent className="p-5"><p className="text-sm text-muted-foreground">Total</p><p className="text-2xl font-bold">{rows.length}</p></CardContent></Card>
             <Card className="rounded-3xl frost-card"><CardContent className="p-5"><p className="text-sm text-muted-foreground">Active</p><p className="text-2xl font-bold text-blue-600">{activeCount}</p></CardContent></Card>
             <Card className="rounded-3xl frost-card"><CardContent className="p-5"><p className="text-sm text-muted-foreground">Sold</p><p className="text-2xl font-bold text-emerald-600">{soldCount}</p></CardContent></Card>
+            <Card className="rounded-3xl frost-card"><CardContent className="p-5"><p className="text-sm text-muted-foreground">Gross Sold ₹</p><p className="text-2xl font-bold">{revenueStats.gross.toLocaleString()}</p></CardContent></Card>
+            <Card className="rounded-3xl frost-card"><CardContent className="p-5"><p className="text-sm text-muted-foreground">Outcome Fees ₹</p><p className="text-2xl font-bold text-amber-500">{revenueStats.feeTotal.toLocaleString()}</p></CardContent></Card>
+            <Card className="rounded-3xl frost-card"><CardContent className="p-5"><p className="text-sm text-muted-foreground">Estimated Net ₹</p><p className="text-2xl font-bold text-emerald-500">{revenueStats.net.toLocaleString()}</p></CardContent></Card>
           </div>
 
           {error && <div className="mb-4 p-3 rounded-xl bg-red-500/10 border border-red-500/20 text-sm">{error}</div>}

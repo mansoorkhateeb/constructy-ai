@@ -24,6 +24,7 @@ import {
   Landmark,
   Orbit,
   MousePointer2,
+  Briefcase,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
@@ -113,6 +114,7 @@ export default function LandingPage() {
               <Link href="/marketplace" className="hidden md:inline text-sm text-muted-foreground hover:text-foreground transition-colors">Marketplace</Link>
               <Link href="/dashboard/seller" className="hidden md:inline text-sm text-muted-foreground hover:text-foreground transition-colors">Seller</Link>
               <Link href="/dashboard/buyer" className="hidden md:inline text-sm text-muted-foreground hover:text-foreground transition-colors">Buyer</Link>
+              <Link href="/business-model" className="hidden md:inline text-sm text-muted-foreground hover:text-foreground transition-colors">Business Model</Link>
               <ThemeToggle />
               <Link href="/dashboard">
                 <Button variant="outline" size="sm" className="hidden sm:flex">Launch App</Button>
@@ -150,6 +152,12 @@ export default function LandingPage() {
                   <Button variant="outline" size="lg" className="text-lg px-8 py-6 rounded-2xl glass">
                     Explore Dashboard
                     <ArrowRight className="ml-2 w-5 h-5" />
+                  </Button>
+                </Link>
+                <Link href="/business-model">
+                  <Button variant="outline" size="lg" className="text-lg px-8 py-6 rounded-2xl glass">
+                    Business Model
+                    <Briefcase className="ml-2 w-5 h-5" />
                   </Button>
                 </Link>
               </div>

@@ -3,7 +3,7 @@
 // Updated for final realistic MVP - Caveat fixes applied
 import Link from 'next/link'
 import { motion } from 'framer-motion'
-import { Recycle, ShoppingBag, Store, UserRound, ArrowRight, Sparkles, Zap } from 'lucide-react'
+import { Recycle, ShoppingBag, Store, UserRound, ArrowRight, Sparkles, Zap, Scale } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
@@ -116,6 +116,21 @@ export default function DashboardHomePage() {
             <CardContent className="p-5 flex items-center gap-3 text-sm text-muted-foreground">
               <Zap className="w-4 h-4 text-primary" />
               Pro tip: run the batch flow, then list directly to marketplace with DPP toggle ON for a killer demo.
+            </CardContent>
+          </Card>
+
+          <Card className="rounded-3xl frost-card mt-5 border-emerald-500/30">
+            <CardContent className="p-5 text-sm text-muted-foreground">
+              <p className="font-semibold text-foreground flex items-center gap-2">
+                <Scale className="w-4 h-4 text-emerald-500" />
+                Revenue Model: Fee-Based
+              </p>
+              <p className="mt-1">
+                Every batch has a 10% convenience fee (max ₹2,000) and B2B marketplace sales include seller commission (minimum 5%, category-based).
+              </p>
+              <Link href="/routes">
+                <Button variant="outline" className="rounded-2xl mt-3">View Business Model</Button>
+              </Link>
             </CardContent>
           </Card>
         </motion.div>

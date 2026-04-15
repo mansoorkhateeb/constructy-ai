@@ -2,7 +2,7 @@
 
 import { motion } from 'framer-motion'
 import Link from 'next/link'
-import { Recycle, Route, ArrowRight, Store, UserRound, Factory, Compass } from 'lucide-react'
+import { Recycle, Route, ArrowRight, Store, UserRound, Factory, Compass, Scale } from 'lucide-react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -32,6 +32,12 @@ const destinations = [
     description: 'Filter listings and send direct inquiry to sellers.',
     href: '/dashboard/buyer',
     icon: UserRound,
+  },
+  {
+    title: 'Revenue Model',
+    description: 'See the complete fee structure and business model.',
+    href: '/business-model',
+    icon: Scale,
   },
 ]
 

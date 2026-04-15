@@ -26,6 +26,7 @@ import {
 import { ArrowLeft, BadgeCheck, Megaphone, Recycle, Tags } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { api, type PrimaryCategory } from '@/lib/api'
+import { calculatePotentialPayout, revenueModel } from '@/lib/revenue'
 
 type Draft = {
   batchRecord: any
@@ -70,6 +71,14 @@ export default function NewMarketplaceListingPage() {
   }, [])
 
   const suggestedPrice = useMemo(() => Number(draft?.decision?.economic_value_inr ?? 0), [draft])
+  const pricingBreakdown = useMemo(
+    () =>
+      calculatePotentialPayout({
+        askingPriceInr: Number(askingPrice || 0),
+        primaryCategory: draft?.payload?.primary_category,
+      }),
+    [askingPrice, draft?.payload?.primary_category]
+  )
 
   const autofillSeller = (label: string) => {
     const preset = sellerPresets.find((item) => item.label === label)
@@ -173,6 +182,9 @@ export default function NewMarketplaceListingPage() {
 
         {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
         {dppStatus ? <Alert severity="info" sx={{ mb: 2 }}>{dppStatus}</Alert> : null}
+        <Alert severity="success" sx={{ mb: 2 }}>
+          Revenue rule: 10% convenience fee per batch (capped at ₹2,000) + B2B seller commission (minimum 5%, category-based).
+        </Alert>
 
         <Grid container spacing={3}>
           <Grid item xs={12} md={8}>
@@ -248,6 +260,24 @@ export default function NewMarketplaceListingPage() {
                     </Grid>
                   </Grid>
 
+                  <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+                    <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                      Fee Breakdown Preview
+                    </Typography>
+                    <Typography variant="body2">
+                      Convenience fee ({revenueModel.convenienceFeePercent}% capped at ₹{revenueModel.convenienceFeeCapInr.toLocaleString()}): ₹{pricingBreakdown.convenienceFee.toLocaleString()}
+                    </Typography>
+                    <Typography variant="body2">
+                      B2B seller commission ({pricingBreakdown.b2bCommissionPercent}%): ₹{pricingBreakdown.b2bCommissionFee.toLocaleString()}
+                    </Typography>
+                    <Typography variant="body2" fontWeight={700}>
+                      Estimated total fees: ₹{pricingBreakdown.totalFees.toLocaleString()}
+                    </Typography>
+                    <Typography variant="body2" color="success.main" fontWeight={700}>
+                      Estimated seller net: ₹{pricingBreakdown.sellerNet.toLocaleString()}
+                    </Typography>
+                  </Paper>
+
                   <FormControlLabel
                     control={
                       <Checkbox
@@ -294,6 +324,8 @@ export default function NewMarketplaceListingPage() {
               <Typography variant="body2"><strong>DPP:</strong> {draft?.dpp_enabled ? 'Enabled' : 'Disabled'}</Typography>
               <Typography variant="body2"><strong>Boost:</strong> {boostNow ? 'Yes' : 'No'}</Typography>
               <Typography variant="body2"><strong>Price:</strong> ₹{Number(askingPrice || 0).toLocaleString()}</Typography>
+              <Typography variant="body2"><strong>Est. Fees:</strong> ₹{pricingBreakdown.totalFees.toLocaleString()}</Typography>
+              <Typography variant="body2"><strong>Est. Net:</strong> ₹{pricingBreakdown.sellerNet.toLocaleString()}</Typography>
             </Paper>
           </Grid>
         </Grid>
