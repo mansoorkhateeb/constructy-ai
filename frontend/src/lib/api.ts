@@ -288,6 +288,14 @@ export interface DPPLinkListingResponse {
   linked: boolean
 }
 
+export interface PredictResponse {
+  status: string
+  category: string
+  tags: string[]
+  confidence: number
+  message: string
+}
+
 // ========== LEGACY TYPES (backwards compatibility) ==========
 
 // Types matching API schema
@@ -406,6 +414,19 @@ class ApiClient {
     return response.json()
   }
 
+  private async upload<T>(endpoint: string, formData: FormData): Promise<T> {
+    const url = `${this.baseUrl}${endpoint}`
+    const response = await fetch(url, {
+      method: 'POST',
+      body: formData,
+    })
+    if (!response.ok) {
+      const text = await response.text()
+      throw new Error(`API Error: ${response.status} ${response.statusText}${text ? ` - ${text}` : ''}`)
+    }
+    return response.json()
+  }
+
   // Health check
   async healthCheck(): Promise<HealthResponse> {
     return this.request<HealthResponse>('/health')
@@ -452,6 +473,12 @@ class ApiClient {
       method: 'POST',
       body: JSON.stringify(data),
     })
+  }
+
+  async predictWaste(file: File): Promise<PredictResponse> {
+    const form = new FormData()
+    form.append('file', file)
+    return this.upload<PredictResponse>('/predict', form)
   }
 
   // Get decision with economic value

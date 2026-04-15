@@ -153,6 +153,7 @@ export default function BatchCreateForm({
   const [photoBase64, setPhotoBase64] = useState<string | null>(null)
   const [photoName, setPhotoName] = useState('')
   const [photoError, setPhotoError] = useState<string | null>(null)
+  const [predictionNote, setPredictionNote] = useState<string | null>(null)
 
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -222,8 +223,31 @@ export default function BatchCreateForm({
       const b64 = stripBase64Data(dataUrl)
       setPhotoBase64(b64)
       setPhotoError(null)
+      setPredictionNote(null)
 
-      await applySuggestedClassification(primaryCategory, b64)
+      try {
+        const predicted = await api.predictWaste(file)
+        const categoryMap: Record<string, PrimaryCategory> = {
+          Concrete: 'Concrete',
+          'Bricks-Masonry': 'Bricks-Masonry',
+          Wood: 'Wood',
+          Mixed: 'Mixed',
+          Other: 'Other',
+        }
+        const nextPrimary = categoryMap[predicted.category] ?? primaryCategory
+        if (nextPrimary !== primaryCategory) {
+          setPrimaryCategory(nextPrimary)
+        } else {
+          await applySuggestedClassification(nextPrimary, b64)
+        }
+        setPredictionNote(
+          `Image model: ${predicted.message} (${Math.round((predicted.confidence ?? 0) * 100)}%)` +
+          (predicted.tags?.length ? ` • tags: ${predicted.tags.join(', ')}` : '')
+        )
+      } catch {
+        await applySuggestedClassification(primaryCategory, b64)
+      }
+
     } catch (e) {
       setPhotoError(e instanceof Error ? e.message : 'Failed to read image')
     }
@@ -428,6 +452,8 @@ export default function BatchCreateForm({
                             setPhotoBase64(null)
                             setPhotoName('')
                             setPhotoError(null)
+                            setSuggestionNote(null)
+                            setPredictionNote(null)
                           }}
                         >
                           Remove
@@ -460,6 +486,12 @@ export default function BatchCreateForm({
                   {suggestionNote ? (
                     <div className="mt-3 rounded-xl border border-primary/20 bg-primary/5 p-3 text-sm">
                       {suggestionNote}
+                    </div>
+                  ) : null}
+
+                  {predictionNote ? (
+                    <div className="mt-3 rounded-xl border border-secondary/25 bg-secondary/10 p-3 text-sm">
+                      {predictionNote}
                     </div>
                   ) : null}
                 </div>

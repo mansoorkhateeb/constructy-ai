@@ -27,6 +27,7 @@ from routes.batch import router as batch_router
 from routes.marketplace import router as marketplace_router
 from routes.dpp import router as dpp_router
 from routes.buyers import router as buyers_router
+from routes.predict import router as predict_router
 
 try:
     from dotenv import load_dotenv
@@ -88,6 +89,7 @@ app.include_router(batch_router)
 app.include_router(marketplace_router)
 app.include_router(dpp_router)
 app.include_router(buyers_router)
+app.include_router(predict_router)
 
 # Include LEGACY routers (backwards compatibility)
 app.include_router(analyze_router)
@@ -109,6 +111,7 @@ async def root():
             "classify": "/classify - AI suggestion only",
             "decide": "/decide - Rule-based decision with value",
             "create_batch": "/create-batch - Create batch with QR and optional blockchain",
+            "predict": "/predict - Upload image for OpenCLIP category + tags",
             "marketplace": "/marketplace/listings - OLX mode listings",
             "dpp": "/dpp/register - Mock DPP record for compliance mode",
             "analyze": "/analyze - Analyze waste material",
