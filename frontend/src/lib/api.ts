@@ -2,6 +2,7 @@
 // Updated for final realistic MVP - Caveat fixes applied
 
 const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8000'
+const MODEL_BASE_URL = process.env.NEXT_PUBLIC_MODEL_API_BASE_URL || 'http://127.0.0.1:8001'
 
 // ========== NEW TYPES (Final MVP) ==========
 
@@ -388,9 +389,11 @@ export interface HealthResponse {
 // API Client
 class ApiClient {
   private baseUrl: string
+  private modelBaseUrl: string
 
-  constructor(baseUrl: string = API_BASE_URL) {
+  constructor(baseUrl: string = API_BASE_URL, modelBaseUrl: string = MODEL_BASE_URL) {
     this.baseUrl = baseUrl
+    this.modelBaseUrl = modelBaseUrl
   }
 
   private async request<T>(
@@ -416,6 +419,19 @@ class ApiClient {
 
   private async upload<T>(endpoint: string, formData: FormData): Promise<T> {
     const url = `${this.baseUrl}${endpoint}`
+    const response = await fetch(url, {
+      method: 'POST',
+      body: formData,
+    })
+    if (!response.ok) {
+      const text = await response.text()
+      throw new Error(`API Error: ${response.status} ${response.statusText}${text ? ` - ${text}` : ''}`)
+    }
+    return response.json()
+  }
+
+  private async modelUpload<T>(endpoint: string, formData: FormData): Promise<T> {
+    const url = `${this.modelBaseUrl}${endpoint}`
     const response = await fetch(url, {
       method: 'POST',
       body: formData,
@@ -478,7 +494,7 @@ class ApiClient {
   async predictWaste(file: File): Promise<PredictResponse> {
     const form = new FormData()
     form.append('file', file)
-    return this.upload<PredictResponse>('/predict', form)
+    return this.modelUpload<PredictResponse>('/predict', form)
   }
 
   // Get decision with economic value
