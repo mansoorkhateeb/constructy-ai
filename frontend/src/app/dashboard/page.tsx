@@ -1,140 +1,260 @@
 'use client'
 
-// Updated for final realistic MVP - Caveat fixes applied
+import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { motion } from 'framer-motion'
-import { Recycle, ShoppingBag, Store, UserRound, ArrowRight, Sparkles, Zap, Scale } from 'lucide-react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { ArrowUpRight, Archive, IndianRupee, Package, PlusCircle, Store, TrendingUp } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { ThemeToggle } from '@/components/ui/theme-toggle'
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
+import { api, type MarketplaceListing } from '@/lib/api'
+import { archiveBatch, getStoredBatches, type StoredBatch } from '@/lib/batch-store'
 
-export default function DashboardHomePage() {
+const SELLER_PHONE_KEY = 'technotsav.sellerPhone.v1'
+
+function formatInr(n: number) {
+  try {
+    return n.toLocaleString('en-IN')
+  } catch {
+    return String(n)
+  }
+}
+
+export default function DashboardOverviewPage() {
+  const [batches, setBatches] = useState<StoredBatch[]>([])
+  const [sellerPhone, setSellerPhone] = useState('+91-9000000000')
+  const [marketListings, setMarketListings] = useState<MarketplaceListing[]>([])
+  const [loadingMarket, setLoadingMarket] = useState(false)
+  const [marketError, setMarketError] = useState<string | null>(null)
+
+  const refreshBatches = () => setBatches(getStoredBatches())
+
+  useEffect(() => {
+    refreshBatches()
+    const raw = typeof window !== 'undefined' ? window.localStorage.getItem(SELLER_PHONE_KEY) : null
+    if (raw) setSellerPhone(raw)
+  }, [])
+
+  const activeBatches = useMemo(() => batches.filter((b) => b.status !== 'archived'), [batches])
+  const pastBatches = useMemo(() => batches.filter((b) => b.status === 'archived'), [batches])
+
+  const activeTons = useMemo(
+    () => activeBatches.reduce((sum, b) => sum + Number(b?.payload?.quantity_tons ?? 0), 0),
+    [activeBatches]
+  )
+
+  const activeValue = useMemo(
+    () => activeBatches.reduce((sum, b) => sum + Number(b?.decision?.economic_value_inr ?? 0), 0),
+    [activeBatches]
+  )
+
+  const marketActiveCount = useMemo(
+    () => marketListings.filter((l) => l.status === 'active').length,
+    [marketListings]
+  )
+
+  const marketSoldCount = useMemo(
+    () => marketListings.filter((l) => l.status === 'sold').length,
+    [marketListings]
+  )
+
+  const loadMarketplace = async () => {
+    setLoadingMarket(true)
+    setMarketError(null)
+    try {
+      if (typeof window !== 'undefined') window.localStorage.setItem(SELLER_PHONE_KEY, sellerPhone)
+      const res = await api.getMarketplaceListings({ include_inactive: true, seller_phone: sellerPhone })
+      setMarketListings(res.listings)
+    } catch (e) {
+      setMarketError(e instanceof Error ? e.message : 'Failed to load marketplace stats')
+    } finally {
+      setLoadingMarket(false)
+    }
+  }
+
   return (
-    <div className="min-h-screen gradient-bg noise-overlay">
-      <header className="fixed top-0 left-0 right-0 z-50 glass border-b border-border">
-        <div className="max-w-6xl mx-auto h-16 px-4 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold">
-            <div className="w-8 h-8 rounded-lg gradient-primary flex items-center justify-center">
-              <Recycle className="w-4 h-4 text-white" />
-            </div>
-            RECLAIM-X
-          </Link>
-          <ThemeToggle />
+    <div className="space-y-6">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-3">
+        <div>
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">Overview</h1>
+          <p className="text-sm text-muted-foreground mt-1">A finance-style view of your batches and sales.</p>
         </div>
-      </header>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <Link href="/dashboard/new-batch">
+            <Button className="w-full sm:w-auto">
+              <PlusCircle className="h-4 w-4 mr-2" />
+              Create batch
+            </Button>
+          </Link>
+          <Link href="/marketplace" className="hidden sm:block">
+            <Button variant="outline">Open marketplace</Button>
+          </Link>
+        </div>
+      </div>
 
-      <main className="max-w-6xl mx-auto pt-24 pb-12 px-4">
-        <motion.div initial={{ opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }}>
-          <div className="flex items-center gap-2 mb-2">
-            <Badge className="bg-primary/20 text-primary border-primary/30">
-              <Sparkles className="w-3 h-3 mr-1" />
-              Mission Control
-            </Badge>
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-4">
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">Active batches</p>
+              <Package className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <p className="text-2xl font-bold mt-2">{activeBatches.length}</p>
+            <p className="text-xs text-muted-foreground mt-1">Past: {pastBatches.length}</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">Active tons</p>
+              <TrendingUp className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <p className="text-2xl font-bold mt-2">{activeTons.toFixed(1)} t</p>
+            <p className="text-xs text-muted-foreground mt-1">Across active batches</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">Est. value saved</p>
+              <IndianRupee className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <p className="text-2xl font-bold mt-2">₹{formatInr(activeValue)}</p>
+            <p className="text-xs text-muted-foreground mt-1">From decision engine</p>
+          </CardContent>
+        </Card>
+        <Card>
+          <CardContent className="p-5">
+            <div className="flex items-center justify-between">
+              <p className="text-sm text-muted-foreground">Marketplace</p>
+              <Store className="h-4 w-4 text-muted-foreground" />
+            </div>
+            <p className="text-2xl font-bold mt-2">{marketActiveCount} active</p>
+            <p className="text-xs text-muted-foreground mt-1">{marketSoldCount} sold</p>
+          </CardContent>
+        </Card>
+      </div>
+
+      <Card>
+        <CardHeader className="pb-3">
+          <CardTitle>Seller profile</CardTitle>
+          <CardDescription>Used to pull marketplace sales stats quickly.</CardDescription>
+        </CardHeader>
+        <CardContent className="flex flex-col md:flex-row md:items-end gap-3">
+          <div className="flex-1">
+            <label className="text-sm font-semibold">Seller phone</label>
+            <input
+              className="mt-2 w-full h-10 rounded-xl border border-input bg-background px-3 text-sm outline-none focus:ring-2 focus:ring-ring"
+              value={sellerPhone}
+              onChange={(e) => setSellerPhone(e.target.value)}
+              placeholder="+91-..."
+            />
           </div>
-          <h1 className="text-3xl sm:text-4xl font-black">Dashboard</h1>
-          <p className="text-muted-foreground mt-1 mb-6 max-w-2xl">
-            Choose your workflow: create batches, sell waste, or buy listed material.
-          </p>
+          <Button variant="outline" onClick={loadMarketplace} disabled={loadingMarket}>
+            {loadingMarket ? 'Loading…' : 'Refresh marketplace'}
+          </Button>
+          <Link href="/dashboard/seller">
+            <Button>
+              Open listings
+              <ArrowUpRight className="h-4 w-4 ml-2" />
+            </Button>
+          </Link>
+        </CardContent>
+        {marketError ? (
+          <div className="px-6 pb-6 text-sm text-red-600 dark:text-red-400">{marketError}</div>
+        ) : null}
+      </Card>
 
-          <div className="grid md:grid-cols-2 gap-4">
-            <Card className="rounded-3xl frost-card interactive-tilt">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Recycle className="w-5 h-5 text-primary" />
-                  New Batch Flow
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  30-second flow to capture waste batch, get decision, and generate QR payload.
-                </p>
-                <Link href="/dashboard/new-batch">
-                  <Button className="rounded-2xl">
-                    Start New Batch
-                    <ArrowRight className="w-4 h-4 ml-2" />
+      <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
+        <Card>
+          <CardHeader>
+            <CardTitle>Current active batches</CardTitle>
+            <CardDescription>Fast actions: list, archive, and reuse photo/AI fields.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-3">
+            {activeBatches.length === 0 ? (
+              <div className="rounded-2xl border border-border bg-muted/30 p-5">
+                <p className="text-sm font-semibold">No batches yet</p>
+                <p className="text-xs text-muted-foreground mt-1">Create your first batch to start tracking value and listings.</p>
+                <Link href="/dashboard/new-batch" className="inline-block mt-3">
+                  <Button>
+                    <PlusCircle className="h-4 w-4 mr-2" />
+                    Create batch
                   </Button>
                 </Link>
-              </CardContent>
-            </Card>
+              </div>
+            ) : (
+              activeBatches.map((b) => (
+                <div key={b.batch_id} className="rounded-2xl border border-border bg-card/60 p-4">
+                  <div className="flex gap-3">
+                    {b?.payload?.photo_data_url ? (
+                      <img
+                        src={String(b.payload.photo_data_url)}
+                        alt="Batch photo"
+                        className="h-12 w-12 rounded-xl object-cover border border-border"
+                      />
+                    ) : (
+                      <div className="h-12 w-12 rounded-xl bg-muted border border-border" />
+                    )}
+                    <div className="min-w-0 flex-1">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="text-sm font-semibold truncate">
+                            {String(b?.payload?.primary_category ?? 'Batch')} • {String(b?.payload?.subcategory ?? '')}
+                          </p>
+                          <p className="text-xs text-muted-foreground truncate">
+                            {b.batch_id} • {Number(b?.payload?.quantity_tons ?? 0)} t • {String(b?.payload?.location ?? '')}
+                          </p>
+                        </div>
+                        <Badge variant={b.linked_listing_id ? 'secondary' : 'outline'}>
+                          {b.linked_listing_id ? 'Listed' : 'Unlisted'}
+                        </Badge>
+                      </div>
+                      <div className="flex flex-wrap gap-2 mt-3">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => {
+                            archiveBatch(b.batch_id)
+                            refreshBatches()
+                          }}
+                        >
+                          <Archive className="h-4 w-4 mr-2" />
+                          Archive
+                        </Button>
+                        <Link href="/analysis" className="inline-flex">
+                          <Button variant="ghost" size="sm">Open analysis</Button>
+                        </Link>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
 
-            <Card className="rounded-3xl frost-card interactive-tilt">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <ShoppingBag className="w-5 h-5 text-primary" />
-                  Marketplace
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Browse all active listings in OLX mode.
-                </p>
-                <Link href="/marketplace">
-                  <Button variant="outline" className="rounded-2xl">
-                    Open Marketplace
-                  </Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-3xl frost-card interactive-tilt">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <Store className="w-5 h-5 text-primary" />
-                  Seller Dashboard
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Manage your listings and mark batches as sold.
-                </p>
-                <Link href="/dashboard/seller">
-                  <Button variant="outline" className="rounded-2xl">Go to Seller View</Button>
-                </Link>
-              </CardContent>
-            </Card>
-
-            <Card className="rounded-3xl frost-card interactive-tilt">
-              <CardHeader>
-                <CardTitle className="flex items-center gap-2">
-                  <UserRound className="w-5 h-5 text-primary" />
-                  Buyer Dashboard
-                </CardTitle>
-              </CardHeader>
-              <CardContent>
-                <p className="text-sm text-muted-foreground mb-4">
-                  Discover available batches and contact sellers quickly.
-                </p>
-                <Link href="/dashboard/buyer">
-                  <Button variant="outline" className="rounded-2xl">Go to Buyer View</Button>
-                </Link>
-              </CardContent>
-            </Card>
-          </div>
-
-          <Card className="rounded-3xl frost-card mt-5">
-            <CardContent className="p-5 flex items-center gap-3 text-sm text-muted-foreground">
-              <Zap className="w-4 h-4 text-primary" />
-              Pro tip: run the batch flow, then list directly to marketplace with DPP toggle ON for a killer demo.
-            </CardContent>
-          </Card>
-
-          <Card className="rounded-3xl frost-card mt-5 border-emerald-500/30">
-            <CardContent className="p-5 text-sm text-muted-foreground">
-              <p className="font-semibold text-foreground flex items-center gap-2">
-                <Scale className="w-4 h-4 text-emerald-500" />
-                Revenue Model: Fee-Based
-              </p>
-              <p className="mt-1">
-                Every batch has a 10% convenience fee (max ₹2,000) and B2B marketplace sales include seller commission (minimum 5%, category-based).
-              </p>
-              <Link href="/routes">
-                <Button variant="outline" className="rounded-2xl mt-3">View Business Model</Button>
-              </Link>
-            </CardContent>
-          </Card>
-        </motion.div>
-      </main>
+        <Card>
+          <CardHeader>
+            <CardTitle>Past batches</CardTitle>
+            <CardDescription>Archived batches stay here for reference.</CardDescription>
+          </CardHeader>
+          <CardContent className="space-y-2">
+            {pastBatches.length === 0 ? (
+              <p className="text-sm text-muted-foreground">No past batches yet.</p>
+            ) : (
+              pastBatches.slice(0, 10).map((b) => (
+                <div key={b.batch_id} className="flex items-center justify-between rounded-xl border border-border p-3">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold truncate">{String(b?.payload?.primary_category ?? 'Batch')} • {String(b?.payload?.subcategory ?? '')}</p>
+                    <p className="text-xs text-muted-foreground truncate">{b.batch_id}</p>
+                  </div>
+                  <Badge variant="outline">Archived</Badge>
+                </div>
+              ))
+            )}
+          </CardContent>
+        </Card>
+      </div>
     </div>
   )
 }

@@ -22,6 +22,7 @@ export default function VerifyDppPage() {
   const status = data?.verification_status ?? 'pending'
   const anchored = status === 'anchored' && data?.verified
   const pending = status.startsWith('pending')
+  const sepoliaTxLink = data?.tx_hash ? `https://sepolia.etherscan.io/tx/${data.tx_hash}` : null
 
   return (
     <main className="max-w-2xl mx-auto px-4 py-10">
@@ -64,6 +65,11 @@ export default function VerifyDppPage() {
           {data?.explorer_url ? (
             <a href={data.explorer_url} target="_blank" rel="noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
               View on explorer <ExternalLink className="w-3 h-3" />
+            </a>
+          ) : null}
+          {sepoliaTxLink ? (
+            <a href={sepoliaTxLink} target="_blank" rel="noreferrer" className="text-primary hover:underline inline-flex items-center gap-1">
+              Verify transaction on Sepolia Etherscan <ExternalLink className="w-3 h-3" />
             </a>
           ) : null}
         </CardContent>

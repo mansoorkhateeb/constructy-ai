@@ -27,6 +27,7 @@ import { ArrowLeft, BadgeCheck, Megaphone, Recycle, Tags } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { api, type PrimaryCategory } from '@/lib/api'
 import { calculatePotentialPayout, revenueModel } from '@/lib/revenue'
+import { linkListing } from '@/lib/batch-store'
 
 type Draft = {
   batchRecord: any
@@ -34,6 +35,8 @@ type Draft = {
   decision: any
   dpp_enabled: boolean
   marketplace_enabled: boolean
+  photo_url?: string
+  photo_name?: string
 }
 
 const sellerPresets = [
@@ -110,6 +113,11 @@ export default function NewMarketplaceListingPage() {
     setError(null)
     try {
       const p = draft.payload
+      const photoUrl =
+        draft.photo_url ??
+        p?.photo_data_url ??
+        (p?.photo ? `data:image/jpeg;base64,${p.photo}` : undefined)
+
       const listing = await api.createMarketplaceListing({
         batch_id: draft.batchRecord.batch_id,
         title: title.trim(),
@@ -125,7 +133,10 @@ export default function NewMarketplaceListingPage() {
         compliance_mode: !!draft.batchRecord.compliance_mode,
         dpp_enabled: !!draft.dpp_enabled,
         blockchain_hash: draft.batchRecord.blockchain_hash,
+        photo_url: photoUrl,
       })
+
+      linkListing(draft.batchRecord.batch_id, listing.listing_id)
       if (draft.dpp_enabled) {
         let dppId = draft.batchRecord?.dpp_id as string | undefined
         if (!dppId) {
@@ -208,6 +219,35 @@ export default function NewMarketplaceListingPage() {
                     minRows={4}
                     helperText="Auto-generated summary; edit only if needed"
                   />
+
+                  {draft?.photo_url || draft?.payload?.photo_data_url || draft?.payload?.photo ? (
+                    <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
+                      <Typography variant="subtitle2" fontWeight={700} gutterBottom>
+                        Listing photo
+                      </Typography>
+                      <Box
+                        component="img"
+                        src={
+                          draft.photo_url ??
+                          draft.payload?.photo_data_url ??
+                          (draft.payload?.photo ? `data:image/jpeg;base64,${draft.payload.photo}` : '')
+                        }
+                        alt={draft.photo_name || 'Batch photo'}
+                        sx={{
+                          width: '100%',
+                          maxHeight: 240,
+                          objectFit: 'cover',
+                          borderRadius: 2,
+                          border: '1px solid',
+                          borderColor: 'divider',
+                          backgroundColor: 'background.paper',
+                        }}
+                      />
+                      <Typography variant="caption" color="text.secondary" display="block" mt={1}>
+                        Reused from batch creation (AI-ready).
+                      </Typography>
+                    </Paper>
+                  ) : null}
 
                   <Paper variant="outlined" sx={{ p: 2, borderRadius: 2 }}>
                     <Stack direction={{ xs: 'column', md: 'row' }} spacing={2}>

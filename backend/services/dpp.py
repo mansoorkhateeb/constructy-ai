@@ -6,10 +6,12 @@ DPP (Digital Product Passport) service with blockchain anchoring.
 from __future__ import annotations
 
 import json
+import os
 from datetime import datetime
 from pathlib import Path
 from uuid import uuid4
 from typing import Dict, List, Optional
+from urllib.parse import urlparse
 
 from models.waste import DPPRegisterRequest, DPPRecord
 from services.ethereum_dpp import anchor_dpp_ethereum, link_listing_ethereum, ethereum_runtime_status
@@ -147,6 +149,8 @@ def verify_dpp_record(dpp_id: str) -> Dict:
     if status == "pending_config" and config_ready:
         status = "pending_error"
     verified = bool(rec.chain_verified and status == "anchored")
+    explorer_base = os.getenv("ETH_EXPLORER_BASE_URL", "https://sepolia.etherscan.io/tx/")
+    explorer_url = f"{explorer_base}{rec.chain_tx_hash}" if rec.chain_tx_hash else None
     return {
         "dpp_id": dpp_id,
         "found": True,
@@ -163,13 +167,64 @@ def verify_dpp_record(dpp_id: str) -> Dict:
         "batch_id": rec.batch_id,
         "listing_id": rec.listing_id,
         "block_number": rec.chain_block_number,
-        "explorer_url": f"https://sepolia.etherscan.io/tx/{rec.chain_tx_hash}" if rec.chain_tx_hash else None,
+        "explorer_url": explorer_url,
         "config_ready": config_ready,
         "missing_fields": missing,
         "error": rec.chain_error
         or ("Ethereum configuration incomplete" if status == "pending_config" else None),
         "verified": verified,
     }
+
+
+def _extract_dpp_id_from_qr(qr_data: str) -> Optional[str]:
+    raw = (qr_data or "").strip()
+    if not raw:
+        return None
+
+    if raw.upper().startswith("DPP-"):
+        return raw
+
+    try:
+        parsed = json.loads(raw)
+        if isinstance(parsed, dict):
+            dpp_id = parsed.get("dpp_id")
+            if isinstance(dpp_id, str) and dpp_id.strip():
+                return dpp_id.strip()
+            verify_url = parsed.get("verify_url")
+            if isinstance(verify_url, str):
+                maybe = _extract_dpp_id_from_verify_url(verify_url)
+                if maybe:
+                    return maybe
+    except json.JSONDecodeError:
+        pass
+
+    return _extract_dpp_id_from_verify_url(raw)
+
+
+def _extract_dpp_id_from_verify_url(value: str) -> Optional[str]:
+    try:
+        path = urlparse(value.strip()).path or ""
+    except Exception:
+        return None
+    parts = [p for p in path.split("/") if p]
+    if len(parts) >= 2 and parts[-2].lower() == "verify":
+        candidate = parts[-1].strip()
+        return candidate if candidate.upper().startswith("DPP-") else None
+    return None
+
+
+def verify_dpp_qr_payload(qr_data: str) -> Dict:
+    dpp_id = _extract_dpp_id_from_qr(qr_data)
+    if not dpp_id:
+        return {
+            "dpp_id": "",
+            "found": False,
+            "chain_valid": False,
+            "verified": False,
+            "verification_status": "failed",
+            "error": "Invalid QR payload: could not extract dpp_id",
+        }
+    return verify_dpp_record(dpp_id)
 
 
 def link_dpp_listing(dpp_id: str, listing_id: str) -> Optional[DPPRecord]:

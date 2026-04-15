@@ -9,10 +9,11 @@ from models.waste import (
     DPPRegisterRequest,
     DPPRecord,
     DPPVerifyResponse,
+    DPPVerifyQrRequest,
     DPPLinkListingRequest,
     DPPLinkListingResponse,
 )
-from services.dpp import register_dpp, get_dpp_by_batch, verify_dpp_record, link_dpp_listing
+from services.dpp import register_dpp, get_dpp_by_batch, verify_dpp_record, link_dpp_listing, verify_dpp_qr_payload
 
 router = APIRouter(prefix="/dpp", tags=["dpp"])
 
@@ -35,6 +36,16 @@ async def verify(dpp_id: str) -> DPPVerifyResponse:
     res = verify_dpp_record(dpp_id)
     if not res.get("found"):
         raise HTTPException(status_code=404, detail="DPP record not found")
+    return DPPVerifyResponse(**res)
+
+
+@router.post("/verify-qr", response_model=DPPVerifyResponse, summary="Verify DPP from QR payload")
+async def verify_qr(payload: DPPVerifyQrRequest) -> DPPVerifyResponse:
+    res = verify_dpp_qr_payload(payload.qr_data)
+    if not res.get("found"):
+        detail = res.get("error") or "DPP record not found"
+        status_code = 400 if detail.startswith("Invalid QR payload") else 404
+        raise HTTPException(status_code=status_code, detail=detail)
     return DPPVerifyResponse(**res)
 
 

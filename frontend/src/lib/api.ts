@@ -271,6 +271,10 @@ export interface DPPVerifyResponse {
   verified: boolean
 }
 
+export interface DPPVerifyQrRequest {
+  qr_data: string
+}
+
 export interface DPPLinkListingRequest {
   dpp_id: string
   listing_id: string
@@ -554,6 +558,13 @@ class ApiClient {
 
   async verifyDpp(dppId: string): Promise<DPPVerifyResponse> {
     return this.request<DPPVerifyResponse>(`/dpp/verify/${dppId}`)
+  }
+
+  async verifyDppByQr(data: DPPVerifyQrRequest): Promise<DPPVerifyResponse> {
+    return this.request<DPPVerifyResponse>('/dpp/verify-qr', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
   }
 
   async linkDppListing(data: DPPLinkListingRequest): Promise<DPPLinkListingResponse> {

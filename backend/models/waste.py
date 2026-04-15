@@ -346,6 +346,11 @@ class DPPVerifyResponse(BaseModel):
     verified: bool = False
 
 
+class DPPVerifyQrRequest(BaseModel):
+    """Verify request from scanned/pasted QR payload."""
+    qr_data: str = Field(..., min_length=1)
+
+
 class DPPLinkListingRequest(BaseModel):
     """Link an existing DPP to marketplace listing."""
     dpp_id: str

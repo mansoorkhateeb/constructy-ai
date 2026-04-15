@@ -22,6 +22,7 @@ import { Badge } from '@/components/ui/badge'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { api } from '@/lib/api'
 import type { CPCBDetails } from '@/lib/api'
+import { upsertStoredBatch } from '@/lib/batch-store'
 
 type BatchPayload = {
   primary_category: 'Concrete' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
@@ -33,6 +34,8 @@ type BatchPayload = {
   compliance_mode: boolean
   cpcb_details?: CPCBDetails
   photo?: string | null
+  photo_data_url?: string | null
+  photo_name?: string
 }
 
 export default function AnalysisPage() {
@@ -77,6 +80,15 @@ export default function AnalysisPage() {
           cpcb_details: parsed.compliance_mode ? parsed.cpcb_details : undefined,
         })
         setBatchRecord(batchRes)
+
+        upsertStoredBatch({
+          batch_id: batchRes.batch_id,
+          created_at: new Date().toISOString(),
+          status: 'active',
+          payload: parsed,
+          decision: decideRes.decision,
+          batchRecord: batchRes,
+        })
       } catch (e) {
         setError(e instanceof Error ? e.message : 'Unable to generate results')
       } finally {
@@ -183,6 +195,11 @@ export default function AnalysisPage() {
                 <pre className="text-xs bg-muted p-3 rounded-xl overflow-auto whitespace-pre-wrap break-all">
                   {qrText || 'QR payload not available'}
                 </pre>
+                {batchRecord?.dpp_verify_url ? (
+                  <a href={batchRecord.dpp_verify_url} className="inline-flex mt-3 text-sm text-primary hover:underline">
+                    Open verification page
+                  </a>
+                ) : null}
                 {batchRecord?.compliance_mode && (
                     <div className="mt-4 rounded-xl p-3 bg-blue-500/10 border border-blue-500/20">
                     <div className="flex items-center gap-2 text-blue-600 dark:text-blue-300 font-medium text-sm">
@@ -276,19 +293,26 @@ export default function AnalysisPage() {
                 <Button
                   variant="outline"
                   className="rounded-2xl"
-                      onClick={() => {
-                        if (!enableMarketplace) return
-                        const listingSeed = {
-                          batchRecord,
-                          payload,
-                          decision,
-                          dpp_enabled: enableDpp,
+                  onClick={() => {
+                    if (!enableMarketplace) return
+                    if (!batchRecord?.batch_id || !payload || !decision) return
+
+                    const photo_url =
+                      payload.photo_data_url ?? (payload.photo ? `data:image/jpeg;base64,${payload.photo}` : undefined)
+
+                    const listingSeed = {
+                      batchRecord,
+                      payload,
+                      decision,
+                      dpp_enabled: enableDpp,
                       marketplace_enabled: enableMarketplace,
+                      photo_url,
+                      photo_name: payload.photo_name,
                     }
                     sessionStorage.setItem('marketplaceDraft', JSON.stringify(listingSeed))
                     window.location.href = '/marketplace/new'
                   }}
-                  disabled={!enableMarketplace}
+                  disabled={!enableMarketplace || !batchRecord?.batch_id}
                 >
                   Prepare Marketplace Listing
                 </Button>
