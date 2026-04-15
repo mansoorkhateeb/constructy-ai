@@ -28,7 +28,7 @@ from routes.marketplace import router as marketplace_router
 from routes.dpp import router as dpp_router
 from routes.buyers import router as buyers_router
 from routes.predict import router as predict_router
-from routes.cpcb import router as cpcb_router
+from routes.cpcb import router as cpcb_router, otp_router
 from routes.audit import router as audit_router
 
 try:
@@ -93,6 +93,7 @@ app.include_router(dpp_router)
 app.include_router(buyers_router)
 app.include_router(predict_router)
 app.include_router(cpcb_router)
+app.include_router(otp_router)
 app.include_router(audit_router)
 
 # Include LEGACY routers (backwards compatibility)

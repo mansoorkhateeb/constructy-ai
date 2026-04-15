@@ -24,6 +24,7 @@ from services.audit_trail import get_audit_history
 
 
 router = APIRouter(prefix="/cpcb", tags=["CPCB Compliance"])
+otp_router = APIRouter(tags=["CPCB Compliance"])
 
 
 @router.post("/send-otp", response_model=OtpSendResponse, summary="Send mock OTP for contractor verification")
@@ -35,6 +36,12 @@ async def send_otp_route(payload: OtpSendRequest) -> OtpSendResponse:
         demo_otp=row["otp"],
         expires_at=row["expires_at"],
     )
+
+
+@otp_router.post("/send-otp", response_model=OtpSendResponse, include_in_schema=False)
+@otp_router.post("/otp/send", response_model=OtpSendResponse, include_in_schema=False)
+async def send_otp_root_alias(payload: OtpSendRequest) -> OtpSendResponse:
+    return await send_otp_route(payload)
 
 
 @router.post("/otp/send", response_model=OtpSendResponse, include_in_schema=False)
@@ -50,6 +57,12 @@ async def verify_otp_route(payload: OtpVerifyRequest) -> OtpVerifyResponse:
         verified=ok,
         message="OTP verified" if ok else "Invalid OTP",
     )
+
+
+@otp_router.post("/verify-otp", response_model=OtpVerifyResponse, include_in_schema=False)
+@otp_router.post("/otp/verify", response_model=OtpVerifyResponse, include_in_schema=False)
+async def verify_otp_root_alias(payload: OtpVerifyRequest) -> OtpVerifyResponse:
+    return await verify_otp_route(payload)
 
 
 @router.post("/otp/verify", response_model=OtpVerifyResponse, include_in_schema=False)

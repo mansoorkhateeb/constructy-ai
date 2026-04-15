@@ -702,32 +702,35 @@ class ApiClient {
   }
 
   async sendVerificationOtp(data: OtpSendRequest): Promise<OtpSendResponse> {
-    try {
-      return await this.request<OtpSendResponse>('/cpcb/send-otp', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      })
-    } catch {
-      // backward-compatible fallback for older/alternate route mounts
-      return this.request<OtpSendResponse>('/cpcb/otp/send', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      })
+    const candidates = ['/cpcb/send-otp', '/cpcb/otp/send', '/send-otp', '/otp/send']
+    let lastError: unknown = null
+    for (const endpoint of candidates) {
+      try {
+        return await this.request<OtpSendResponse>(endpoint, {
+          method: 'POST',
+          body: JSON.stringify(data),
+        })
+      } catch (e) {
+        lastError = e
+      }
     }
+    throw (lastError instanceof Error ? lastError : new Error('Failed to send OTP'))
   }
 
   async verifyOtp(data: OtpVerifyRequest): Promise<OtpVerifyResponse> {
-    try {
-      return await this.request<OtpVerifyResponse>('/cpcb/verify-otp', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      })
-    } catch {
-      return this.request<OtpVerifyResponse>('/cpcb/otp/verify', {
-        method: 'POST',
-        body: JSON.stringify(data),
-      })
+    const candidates = ['/cpcb/verify-otp', '/cpcb/otp/verify', '/verify-otp', '/otp/verify']
+    let lastError: unknown = null
+    for (const endpoint of candidates) {
+      try {
+        return await this.request<OtpVerifyResponse>(endpoint, {
+          method: 'POST',
+          body: JSON.stringify(data),
+        })
+      } catch (e) {
+        lastError = e
+      }
     }
+    throw (lastError instanceof Error ? lastError : new Error('Failed to verify OTP'))
   }
 
   async uploadCertificate(file: File): Promise<CertificateUploadResponse> {
