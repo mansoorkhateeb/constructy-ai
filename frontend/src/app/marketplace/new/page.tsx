@@ -59,6 +59,14 @@ export default function NewMarketplaceListingPage() {
   const [snackOpen, setSnackOpen] = useState(false)
   const [autofilledFallback, setAutofilledFallback] = useState(false)
 
+  const setSessionJsonSafely = (key: string, value: unknown) => {
+    try {
+      sessionStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // Keep listing flow usable even when sessionStorage is full.
+    }
+  }
+
   useEffect(() => {
     const raw = sessionStorage.getItem('marketplaceDraft')
     let parsed: Draft | null = null
@@ -82,7 +90,7 @@ export default function NewMarketplaceListingPage() {
     if (!parsed) return
     if (raw && parsed?.batchRecord?.batch_id) {
       // normalize incoming draft so refresh/back navigation still keeps prefill stable
-      sessionStorage.setItem('marketplaceDraft', JSON.stringify(parsed))
+      setSessionJsonSafely('marketplaceDraft', parsed)
     }
     setDraft(parsed)
     const p = parsed.payload

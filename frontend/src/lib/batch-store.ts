@@ -13,6 +13,20 @@ export type StoredBatch = {
 const KEY = 'technotsav.batches.v1'
 const MAX_BATCHES = 200
 
+function isQuotaError(error: unknown): boolean {
+  const e = error as any
+  const name = String(e?.name ?? '')
+  const code = Number(e?.code ?? 0)
+  const message = String(e?.message ?? '')
+  return (
+    name === 'QuotaExceededError' ||
+    name === 'NS_ERROR_DOM_QUOTA_REACHED' ||
+    code === 22 ||
+    code === 1014 ||
+    /quota|exceeded|storage/i.test(message)
+  )
+}
+
 function safeParse<T>(raw: string | null): T | null {
   if (!raw) return null
   try {
@@ -105,9 +119,7 @@ function persistBatches(next: StoredBatch[]) {
       window.localStorage.setItem(KEY, JSON.stringify(normalized.slice(0, limit)))
       return
     } catch (error) {
-      const quotaExceeded =
-        error instanceof DOMException &&
-        (error.name === 'QuotaExceededError' || error.name === 'NS_ERROR_DOM_QUOTA_REACHED')
+      const quotaExceeded = isQuotaError(error)
       if (!quotaExceeded) throw error
       if (limit === 0) {
         window.localStorage.removeItem(KEY)
@@ -125,14 +137,26 @@ export function getStoredBatches(): StoredBatch[] {
 
 export function upsertStoredBatch(next: StoredBatch) {
   if (typeof window === 'undefined') return
-  const prev = getStoredBatches().map(normalizeBatch)
-  const compactNext = normalizeBatch(next)
-  const idx = prev.findIndex((b) => b.batch_id === next.batch_id)
-  const merged =
-    idx >= 0
-      ? [...prev.slice(0, idx), { ...prev[idx], ...compactNext }, ...prev.slice(idx + 1)]
-      : [compactNext, ...prev]
-  persistBatches(merged)
+  try {
+    const prev = getStoredBatches().map(normalizeBatch)
+    const compactNext = normalizeBatch(next)
+    const idx = prev.findIndex((b) => b.batch_id === next.batch_id)
+    const merged =
+      idx >= 0
+        ? [...prev.slice(0, idx), { ...prev[idx], ...compactNext }, ...prev.slice(idx + 1)]
+        : [compactNext, ...prev]
+    persistBatches(merged)
+  } catch (error) {
+    if (!isQuotaError(error)) throw error
+    // Last-resort recovery: keep only latest batch instead of crashing create flow.
+    try {
+      const compactNext = normalizeBatch(next)
+      window.localStorage.removeItem(KEY)
+      window.localStorage.setItem(KEY, JSON.stringify([compactNext]))
+    } catch {
+      // ignore to keep UI responsive even if browser storage is unavailable
+    }
+  }
 }
 
 export function archiveBatch(batchId: string) {

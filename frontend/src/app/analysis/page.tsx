@@ -50,6 +50,14 @@ export default function AnalysisPage() {
   const [enableMarketplace, setEnableMarketplace] = useState(false)
   const [manifestStatus, setManifestStatus] = useState<string | null>(null)
 
+  const setSessionJsonSafely = (key: string, value: unknown) => {
+    try {
+      sessionStorage.setItem(key, JSON.stringify(value))
+    } catch {
+      // Avoid blocking UX if browser storage quota is exhausted.
+    }
+  }
+
   useEffect(() => {
     const run = async () => {
       try {
@@ -347,7 +355,7 @@ export default function AnalysisPage() {
                       photo_url,
                       photo_name: payload.photo_name,
                     }
-                    sessionStorage.setItem('marketplaceDraft', JSON.stringify(listingSeed))
+                    setSessionJsonSafely('marketplaceDraft', listingSeed)
                     window.location.href = '/marketplace/new'
                   }}
                   disabled={!enableMarketplace || !batchRecord?.batch_id}

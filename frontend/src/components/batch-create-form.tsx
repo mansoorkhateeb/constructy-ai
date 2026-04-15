@@ -119,6 +119,21 @@ type BatchCreateResult = {
 
 const LAST_RESULT_KEY = 'technotsav.lastBatchResult.v1'
 
+function compactSessionPayload(payload: BatchPayload | null | undefined) {
+  if (!payload) return payload
+  const { photo, photo_data_url, ...rest } = payload
+  return { ...rest, photo: null, photo_data_url: null }
+}
+
+function setSessionJsonSafely(key: string, value: unknown) {
+  if (typeof window === 'undefined') return
+  try {
+    window.sessionStorage.setItem(key, JSON.stringify(value))
+  } catch {
+    // Prevent create/listing flows from crashing when storage quota is hit.
+  }
+}
+
 function explorerTxUrl(txHash?: string) {
   const clean = (txHash ?? '').trim()
   if (!clean.startsWith('0x') || clean.length < 10) return null
@@ -370,7 +385,7 @@ export default function BatchCreateForm({
       })
 
       const next: BatchCreateResult = {
-        payload,
+        payload: compactSessionPayload(payload) as BatchPayload,
         decision: decideRes.decision,
         nearby_buyers: decideRes.nearby_buyers ?? [],
         batchRecord: batchRes,
@@ -381,13 +396,11 @@ export default function BatchCreateForm({
         batch_id: batchRes.batch_id,
         created_at: new Date().toISOString(),
         status: 'active',
-        payload,
+        payload: compactSessionPayload(payload),
         decision: decideRes.decision,
         batchRecord: batchRes,
       })
-      if (typeof window !== 'undefined') {
-        window.sessionStorage.setItem(LAST_RESULT_KEY, JSON.stringify(next))
-      }
+      setSessionJsonSafely(LAST_RESULT_KEY, next)
       router.push('/analysis')
     } finally {
       setSubmitting(false)
@@ -1015,7 +1028,7 @@ export default function BatchCreateForm({
                             photo_url,
                             photo_name: result.payload.photo_name,
                           }
-                          sessionStorage.setItem('marketplaceDraft', JSON.stringify(draft))
+                          setSessionJsonSafely('marketplaceDraft', draft)
                           window.location.href = '/marketplace/new'
                         }}
                       >
