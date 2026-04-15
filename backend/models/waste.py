@@ -10,6 +10,7 @@ from enum import Enum
 # ============ PRIMARY CATEGORIES ============
 class PrimaryCategory(str, Enum):
     CONCRETE = "Concrete"
+    METAL = "Metal"
     BRICKS_MASONRY = "Bricks-Masonry"
     WOOD = "Wood"
     MIXED = "Mixed"
@@ -19,6 +20,7 @@ class PrimaryCategory(str, Enum):
 # ============ SUBCATEGORIES BY PRIMARY ============
 SUBCATEGORIES = {
     "Concrete": ["Plain", "Reinforced", "Crushed"],
+    "Metal": ["Steel", "Aluminium", "Copper"],
     "Bricks-Masonry": ["Clay Brick", "Fly-ash Brick", "Mortar Debris"],
     "Wood": ["Softwood", "Hardwood", "Particleboard"],
     "Mixed": ["General Mix", "Sorted Mix"],

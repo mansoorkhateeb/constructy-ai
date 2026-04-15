@@ -27,7 +27,7 @@ import { ArrowLeft, BadgeCheck, Megaphone, Recycle, Tags } from 'lucide-react'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { api, type PrimaryCategory } from '@/lib/api'
 import { calculatePotentialPayout, revenueModel } from '@/lib/revenue'
-import { linkListing } from '@/lib/batch-store'
+import { getLatestListableBatch, linkListing } from '@/lib/batch-store'
 
 type Draft = {
   batchRecord: any
@@ -57,11 +57,29 @@ export default function NewMarketplaceListingPage() {
   const [boostNow, setBoostNow] = useState(false)
   const [confirmOpen, setConfirmOpen] = useState(false)
   const [snackOpen, setSnackOpen] = useState(false)
+  const [autofilledFallback, setAutofilledFallback] = useState(false)
 
   useEffect(() => {
     const raw = sessionStorage.getItem('marketplaceDraft')
-    if (!raw) return
-    const parsed: Draft = JSON.parse(raw)
+    let parsed: Draft | null = null
+    if (raw) {
+      parsed = JSON.parse(raw) as Draft
+    } else {
+      const latest = getLatestListableBatch()
+      if (latest) {
+        parsed = {
+          batchRecord: latest.batchRecord,
+          payload: latest.payload,
+          decision: latest.decision,
+          dpp_enabled: Boolean(latest.batchRecord?.compliance_mode),
+          marketplace_enabled: true,
+          photo_url: latest.payload?.photo_data_url,
+          photo_name: latest.payload?.photo_name,
+        }
+        setAutofilledFallback(true)
+      }
+    }
+    if (!parsed) return
     setDraft(parsed)
     const p = parsed.payload
     const d = parsed.decision
@@ -190,6 +208,11 @@ export default function NewMarketplaceListingPage() {
         <Typography color="text.secondary" mb={3}>
           Listing form is pre-filled from batch analysis so publishing feels effortless.
         </Typography>
+        {autofilledFallback ? (
+          <Alert severity="info" sx={{ mb: 2 }}>
+            Autofilled from your latest active batch draft.
+          </Alert>
+        ) : null}
 
         {error ? <Alert severity="error" sx={{ mb: 2 }}>{error}</Alert> : null}
         {dppStatus ? <Alert severity="info" sx={{ mb: 2 }}>{dppStatus}</Alert> : null}
@@ -342,6 +365,7 @@ export default function NewMarketplaceListingPage() {
                     <Button
                       variant="contained"
                       startIcon={<Tags size={18} />}
+                      disabled={!draft}
                       onClick={() => {
                         setError(null)
                         setConfirmOpen(true)

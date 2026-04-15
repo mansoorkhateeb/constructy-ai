@@ -25,7 +25,7 @@ import type { CPCBDetails } from '@/lib/api'
 import { upsertStoredBatch } from '@/lib/batch-store'
 
 type BatchPayload = {
-  primary_category: 'Concrete' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
+  primary_category: 'Concrete' | 'Metal' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
   subcategory: string
   metal_presence: 'Low' | 'Medium' | 'High'
   contamination: 'Low' | 'Medium' | 'High'

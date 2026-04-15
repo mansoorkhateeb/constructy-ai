@@ -6,6 +6,7 @@ export const revenueModel = {
   minimumB2bCommissionPercent: 5,
   b2bCommissionByCategory: {
     Concrete: 5,
+    Metal: 5,
     'Bricks-Masonry': 5.5,
     Wood: 6,
     Mixed: 7,

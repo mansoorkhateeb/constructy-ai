@@ -30,6 +30,13 @@ def _heuristic_classify(primary_category: str) -> Dict[str, object]:
             "confidence": 0.80,
             "reasoning": "Texture and fragment edges align with masonry rubble.",
         },
+        "Metal": {
+            "subcategory": "Steel",
+            "metal_presence": TagLevel.HIGH,
+            "contamination": TagLevel.LOW,
+            "confidence": 0.86,
+            "reasoning": "Visual pattern suggests ferrous metal scrap suitable for recovery.",
+        },
         "Wood": {
             "subcategory": "Softwood",
             "metal_presence": TagLevel.LOW,

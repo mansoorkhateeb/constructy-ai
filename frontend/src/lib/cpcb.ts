@@ -48,6 +48,7 @@ export const cpcbPresets: CpcbPreset[] = [
 
 export const wasteCategoryByPrimary: Record<PrimaryCategory, string> = {
   Concrete: 'C&D Waste - Concrete',
+  Metal: 'C&D Waste - Metal',
   'Bricks-Masonry': 'C&D Waste - Masonry',
   Wood: 'C&D Waste - Wood',
   Mixed: 'C&D Waste - Mixed',

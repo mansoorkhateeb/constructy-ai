@@ -44,7 +44,7 @@ const buyerPresets = [
   },
 ]
 
-const categoryOptions = ['Concrete', 'Bricks-Masonry', 'Wood', 'Mixed', 'Other']
+const categoryOptions = ['Concrete', 'Metal', 'Bricks-Masonry', 'Wood', 'Mixed', 'Other']
 
 export default function BuyerDashboardPage() {
   const [location, setLocation] = useState('')

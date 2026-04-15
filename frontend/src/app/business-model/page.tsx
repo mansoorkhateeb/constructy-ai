@@ -20,6 +20,7 @@ import { revenueModel } from '@/lib/revenue'
 
 const commissionRows = [
   { category: 'Concrete', percent: revenueModel.b2bCommissionByCategory.Concrete },
+  { category: 'Metal', percent: revenueModel.b2bCommissionByCategory.Metal },
   { category: 'Bricks-Masonry', percent: revenueModel.b2bCommissionByCategory['Bricks-Masonry'] },
   { category: 'Wood', percent: revenueModel.b2bCommissionByCategory.Wood },
   { category: 'Mixed', percent: revenueModel.b2bCommissionByCategory.Mixed },

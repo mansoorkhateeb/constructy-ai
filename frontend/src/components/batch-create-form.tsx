@@ -46,11 +46,12 @@ type BatchPayload = {
   photo_name?: string
 }
 
-const primaryCategories: PrimaryCategory[] = ['Concrete', 'Bricks-Masonry', 'Wood', 'Mixed', 'Other']
+const primaryCategories: PrimaryCategory[] = ['Concrete', 'Metal', 'Bricks-Masonry', 'Wood', 'Mixed', 'Other']
 const tagLevels: TagLevel[] = ['Low', 'Medium', 'High']
 
 const defaultSubcategories: Record<PrimaryCategory, string[]> = {
   Concrete: ['Reinforced', 'Plain', 'Crushed'],
+  Metal: ['Steel', 'Aluminium', 'Copper'],
   'Bricks-Masonry': ['Clay Brick', 'Mortar Debris', 'Fly-ash Brick'],
   Wood: ['Softwood', 'Hardwood', 'Particleboard'],
   Mixed: ['General Mix', 'Sorted Mix'],
@@ -229,6 +230,7 @@ export default function BatchCreateForm({
         const predicted = await api.predictWaste(file)
         const categoryMap: Record<string, PrimaryCategory> = {
           Concrete: 'Concrete',
+          Metal: 'Metal',
           'Bricks-Masonry': 'Bricks-Masonry',
           Wood: 'Wood',
           Mixed: 'Mixed',

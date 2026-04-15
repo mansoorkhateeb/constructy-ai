@@ -5,7 +5,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8
 
 // ========== NEW TYPES (Final MVP) ==========
 
-export type PrimaryCategory = 'Concrete' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
+export type PrimaryCategory = 'Concrete' | 'Metal' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
 export type TagLevel = 'Low' | 'Medium' | 'High'
 
 export interface AISuggestion {

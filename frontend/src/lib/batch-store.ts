@@ -48,3 +48,10 @@ export function linkListing(batchId: string, listingId: string) {
   const merged = prev.map((b) => (b.batch_id === batchId ? { ...b, linked_listing_id: listingId } : b))
   window.localStorage.setItem(KEY, JSON.stringify(merged))
 }
+
+export function getLatestListableBatch(): StoredBatch | null {
+  const all = getStoredBatches()
+  return (
+    all.find((b) => b.status === 'active' && !b.linked_listing_id && b.payload && b.batchRecord) ?? null
+  )
+}

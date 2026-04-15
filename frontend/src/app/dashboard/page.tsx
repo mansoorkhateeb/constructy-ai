@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { api, type MarketplaceListing } from '@/lib/api'
-import { archiveBatch, getStoredBatches, type StoredBatch } from '@/lib/batch-store'
+import { archiveBatch, getStoredBatches, linkListing, type StoredBatch } from '@/lib/batch-store'
 
 const SELLER_PHONE_KEY = 'technotsav.sellerPhone.v1'
 
@@ -25,6 +25,7 @@ export default function DashboardOverviewPage() {
   const [marketListings, setMarketListings] = useState<MarketplaceListing[]>([])
   const [loadingMarket, setLoadingMarket] = useState(false)
   const [marketError, setMarketError] = useState<string | null>(null)
+  const [quickListLoadingId, setQuickListLoadingId] = useState<string | null>(null)
 
   const refreshBatches = () => setBatches(getStoredBatches())
 
@@ -68,6 +69,41 @@ export default function DashboardOverviewPage() {
       setMarketError(e instanceof Error ? e.message : 'Failed to load marketplace stats')
     } finally {
       setLoadingMarket(false)
+    }
+  }
+
+  const quickListBatch = async (batch: StoredBatch) => {
+    if (!batch?.batchRecord || !batch?.payload || !batch?.decision) return
+    setQuickListLoadingId(batch.batch_id)
+    setMarketError(null)
+    try {
+      const p = batch.payload
+      const d = batch.decision
+      const listing = await api.createMarketplaceListing({
+        batch_id: batch.batch_id,
+        title: `${String(p?.primary_category ?? 'Material')} ${String(p?.subcategory ?? '')} - ${Number(p?.quantity_tons ?? 0)} tons`,
+        description: `Batch ${batch.batch_id}. ${String(p?.primary_category ?? 'Material')} (${String(p?.subcategory ?? '')}), ${Number(p?.quantity_tons ?? 0)} tons at ${String(p?.location ?? 'Unknown')}.`,
+        primary_category: p.primary_category,
+        subcategory: String(p?.subcategory ?? 'Unknown'),
+        quantity_tons: Number(p?.quantity_tons ?? 0),
+        location: String(p?.location ?? 'Mysuru'),
+        seller_name: 'Site Contractor',
+        seller_phone: sellerPhone.trim() || '+91-9000000000',
+        asking_price_inr: Number(d?.economic_value_inr ?? 0),
+        suggested_price_inr: Number(d?.economic_value_inr ?? 0),
+        compliance_mode: Boolean(batch?.batchRecord?.compliance_mode),
+        dpp_enabled: Boolean(batch?.batchRecord?.compliance_mode),
+        blockchain_hash: batch?.batchRecord?.blockchain_hash,
+        photo_url: p?.photo_data_url,
+      })
+      linkListing(batch.batch_id, listing.listing_id)
+      refreshBatches()
+      await loadMarketplace()
+      window.location.href = `/marketplace/${listing.listing_id}`
+    } catch (e) {
+      setMarketError(e instanceof Error ? e.message : 'Failed to publish listing')
+    } finally {
+      setQuickListLoadingId(null)
     }
   }
 
@@ -209,21 +245,30 @@ export default function DashboardOverviewPage() {
                           {b.linked_listing_id ? 'Listed' : 'Unlisted'}
                         </Badge>
                       </div>
-                      <div className="flex flex-wrap gap-2 mt-3">
-                        <Button
-                          variant="outline"
-                          size="sm"
+                       <div className="flex flex-wrap gap-2 mt-3">
+                         <Button
+                           variant="outline"
+                           size="sm"
                           onClick={() => {
                             archiveBatch(b.batch_id)
                             refreshBatches()
                           }}
                         >
                           <Archive className="h-4 w-4 mr-2" />
-                          Archive
-                        </Button>
-                        <Link href="/analysis" className="inline-flex">
-                          <Button variant="ghost" size="sm">Open analysis</Button>
-                        </Link>
+                           Archive
+                         </Button>
+                         {!b.linked_listing_id ? (
+                           <Button
+                             size="sm"
+                             onClick={() => quickListBatch(b)}
+                             disabled={quickListLoadingId === b.batch_id}
+                           >
+                             {quickListLoadingId === b.batch_id ? 'Publishing…' : 'List on marketplace'}
+                           </Button>
+                         ) : null}
+                         <Link href="/analysis" className="inline-flex">
+                           <Button variant="ghost" size="sm">Open analysis</Button>
+                         </Link>
                       </div>
                     </div>
                   </div>

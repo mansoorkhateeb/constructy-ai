@@ -8,7 +8,7 @@ import { Card, CardContent } from '@/components/ui/card'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
 import { api, MarketplaceListing } from '@/lib/api'
 
-const CATEGORIES = ['All', 'Steel', 'Concrete', 'Wood', 'Plastic', 'Glass', 'E-Waste']
+const CATEGORIES = ['All', 'Concrete', 'Metal', 'Bricks-Masonry', 'Wood', 'Mixed', 'Other']
 
 export default function MarketplacePage() {
   const [rows, setRows] = useState<MarketplaceListing[]>([])
