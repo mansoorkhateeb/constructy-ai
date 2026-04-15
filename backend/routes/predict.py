@@ -19,6 +19,20 @@ router = APIRouter(tags=["Prediction"])
 MODEL_API_BASE_URL = os.getenv("MODEL_API_BASE_URL", "http://127.0.0.1:8001").rstrip("/")
 
 
+def _candidate_model_base_urls() -> list[str]:
+    urls = [MODEL_API_BASE_URL]
+    if "127.0.0.1" in MODEL_API_BASE_URL:
+        urls.append(MODEL_API_BASE_URL.replace("127.0.0.1", "localhost"))
+    elif "localhost" in MODEL_API_BASE_URL:
+        urls.append(MODEL_API_BASE_URL.replace("localhost", "127.0.0.1"))
+    # preserve order while removing duplicates
+    unique: list[str] = []
+    for url in urls:
+        if url not in unique:
+            unique.append(url)
+    return unique
+
+
 def _fallback_payload(seed: str) -> dict[str, Any]:
     categories = ["Concrete", "Bricks-Masonry", "Wood", "Mixed", "Other"]
     tags_map: dict[str, list[str]] = {
@@ -51,18 +65,28 @@ async def predict_waste(file: UploadFile = File(...)):
 
     try:
         try:
-            with temp_path.open("rb") as fh:
-                response = requests.post(
-                    f"{MODEL_API_BASE_URL}/predict",
-                    files={"file": (file.filename or temp_path.name, fh, file.content_type or "image/jpeg")},
-                    timeout=45,
-                )
-            if response.status_code == 200:
-                return JSONResponse(content=response.json())
-            raise RuntimeError(f"Model service returned {response.status_code}: {response.text}")
+            last_error: Exception | None = None
+            for base_url in _candidate_model_base_urls():
+                try:
+                    with temp_path.open("rb") as fh:
+                        response = requests.post(
+                            f"{base_url}/predict",
+                            files={"file": (file.filename or temp_path.name, fh, file.content_type or "image/jpeg")},
+                            timeout=45,
+                        )
+                    if response.status_code == 200:
+                        data = response.json()
+                        if isinstance(data, dict):
+                            data.setdefault("model_api_base_url", base_url)
+                        return JSONResponse(content=data)
+                    last_error = RuntimeError(f"Model service returned {response.status_code}: {response.text}")
+                except Exception as exc:
+                    last_error = exc
+            raise RuntimeError(str(last_error) if last_error else "Model proxy failed")
         except Exception as exc:
             fallback = _fallback_payload(file.filename or "fallback")
             fallback["message"] = f"{fallback['message']}. Model proxy error: {str(exc)}"
+            fallback["model_api_base_url"] = MODEL_API_BASE_URL
             return JSONResponse(content=fallback)
     finally:
         temp_path.unlink(missing_ok=True)
@@ -73,20 +97,24 @@ async def predict_health():
     model_ok = False
     model_health: dict[str, Any] = {}
     error: str | None = None
-    try:
-        response = requests.get(f"{MODEL_API_BASE_URL}/health", timeout=10)
-        model_ok = response.status_code == 200
-        if model_ok:
-            model_health = response.json()
-        else:
+    used_url = MODEL_API_BASE_URL
+    for base_url in _candidate_model_base_urls():
+        used_url = base_url
+        try:
+            response = requests.get(f"{base_url}/health", timeout=10)
+            model_ok = response.status_code == 200
+            if model_ok:
+                model_health = response.json()
+                error = None
+                break
             error = f"Model health returned {response.status_code}"
-    except Exception as exc:
-        error = str(exc)
+        except Exception as exc:
+            error = str(exc)
 
     return {
         "status": "ok",
         "proxy": "backend",
-        "model_api_base_url": MODEL_API_BASE_URL,
+        "model_api_base_url": used_url,
         "model_reachable": model_ok,
         "model_health": model_health,
         "fallback_enabled": True,
