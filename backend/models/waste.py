@@ -2,9 +2,10 @@
 Pydantic models for waste management system.
 Updated for final realistic MVP - Caveat fixes applied
 """
-from pydantic import BaseModel, Field, model_validator
-from typing import List, Optional
+from pydantic import BaseModel, Field, model_validator, field_validator
+from typing import List, Optional, Dict, Any
 from enum import Enum
+import re
 
 
 # ============ PRIMARY CATEGORIES ============
@@ -33,6 +34,12 @@ class TagLevel(str, Enum):
     LOW = "Low"
     MEDIUM = "Medium"
     HIGH = "High"
+
+
+class VerificationStatus(str, Enum):
+    VERIFIED = "verified"
+    PENDING = "pending"
+    REJECTED = "rejected"
 
 
 # ============ LEGACY ENUMS (kept for backwards compatibility) ============
@@ -116,6 +123,8 @@ class CreateBatchRequest(BaseModel):
     location: str = Field(default="Mysuru")
     compliance_mode: bool = Field(default=False)
     cpcb_details: Optional["CPCBDetails"] = None
+    verification_details: Optional["ContractorVerificationInput"] = None
+    photo_hash: Optional[str] = None
 
     @model_validator(mode="after")
     def validate_cpcb_details(self):
@@ -139,6 +148,59 @@ class CPCBDetails(BaseModel):
     receiver_facility_address: str = Field(..., min_length=5)
 
 
+class ContractorVerificationInput(BaseModel):
+    is_pro_tier: bool = Field(default=False)
+    cpcb_registration_number: Optional[str] = None
+    gstin: Optional[str] = None
+    mobile_number: str = Field(..., min_length=10, max_length=16)
+    otp_verified: bool = Field(default=False)
+    certificate_file_name: Optional[str] = None
+    certificate_file_url: Optional[str] = None
+    anchor_audit_hash: bool = Field(default=False)
+
+    @field_validator("mobile_number")
+    @classmethod
+    def validate_mobile_number(cls, value: str) -> str:
+        if not re.fullmatch(r"^\+?[0-9]{10,15}$", value.strip()):
+            raise ValueError("Mobile number must be 10-15 digits (optional + prefix)")
+        return value.strip()
+
+    @field_validator("cpcb_registration_number")
+    @classmethod
+    def validate_cpcb_registration_number(cls, value: Optional[str]) -> Optional[str]:
+        if value is None:
+            return value
+        cleaned = value.strip()
+        if not re.fullmatch(r"^[A-Za-z0-9\-\/]{6,32}$", cleaned):
+            raise ValueError("CPCB Registration Number format is invalid")
+        return cleaned
+
+    @field_validator("gstin")
+    @classmethod
+    def validate_gstin(cls, value: Optional[str]) -> Optional[str]:
+        if value is None or not value.strip():
+            return None
+        cleaned = value.strip().upper()
+        if not re.fullmatch(r"^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[A-Z0-9]{1}Z[A-Z0-9]{1}$", cleaned):
+            raise ValueError("GSTIN format is invalid")
+        return cleaned
+
+    @model_validator(mode="after")
+    def validate_pro_requirements(self):
+        if self.is_pro_tier:
+            if not self.cpcb_registration_number:
+                raise ValueError("CPCB Registration Number is required for Pro tier")
+            if not self.otp_verified:
+                raise ValueError("OTP verification is required for Pro tier")
+        return self
+
+
+class ContractorVerificationRecord(ContractorVerificationInput):
+    status: VerificationStatus = VerificationStatus.PENDING
+    verified_at: Optional[str] = None
+    rejection_reason: Optional[str] = None
+
+
 class BatchRecord(BaseModel):
     """Created batch record."""
     batch_id: str
@@ -151,6 +213,9 @@ class BatchRecord(BaseModel):
     dpp_verification_status: Optional[str] = None
     dpp_verify_url: Optional[str] = None
     dpp_error: Optional[str] = None
+    verification_status: VerificationStatus = VerificationStatus.PENDING
+    verification_details: Optional[ContractorVerificationRecord] = None
+    photo_hash: Optional[str] = None
 
 
 class MarketplaceCreateRequest(BaseModel):
@@ -170,6 +235,7 @@ class MarketplaceCreateRequest(BaseModel):
     dpp_enabled: bool = False
     blockchain_hash: Optional[str] = None
     photo_url: Optional[str] = None
+    verification_status: Optional[VerificationStatus] = None
 
 
 class MarketplaceListing(BaseModel):
@@ -195,6 +261,7 @@ class MarketplaceListing(BaseModel):
     boost_fee_inr: Optional[float] = None
     status: str = "active"
     created_at: str
+    verification_status: VerificationStatus = VerificationStatus.PENDING
 
 
 class MarketplaceListResponse(BaseModel):
@@ -366,6 +433,88 @@ class DPPLinkListingResponse(BaseModel):
     verification_status: str
     chain_tx_hash: Optional[str] = None
     linked: bool = True
+
+
+class OtpSendRequest(BaseModel):
+    mobile_number: str
+    purpose: str = "batch_verification"
+
+
+class OtpSendResponse(BaseModel):
+    mobile_number: str
+    otp_sent: bool
+    demo_otp: str
+    expires_at: str
+
+
+class OtpVerifyRequest(BaseModel):
+    mobile_number: str
+    otp: str = Field(..., min_length=4, max_length=8)
+
+
+class OtpVerifyResponse(BaseModel):
+    mobile_number: str
+    verified: bool
+    message: str
+
+
+class CertificateUploadResponse(BaseModel):
+    file_name: str
+    file_url: str
+
+
+class CPCBManifestGenerateRequest(BaseModel):
+    batch_id: str = Field(..., min_length=3)
+    notes: Optional[str] = Field(default=None, max_length=1000)
+
+
+class CPCBManifestJSON(BaseModel):
+    schema_version: str = "cpcb-cdw-2025.v1"
+    generated_at: str
+    generated_by: str = "Constructy AI"
+    batch: Dict[str, Any]
+    contractor: Dict[str, Any]
+    decision: Dict[str, Any]
+    compliance: Dict[str, Any]
+    notes: Optional[str] = None
+
+
+class CPCBManifestResponse(BaseModel):
+    manifest_id: str
+    batch_id: str
+    generated_at: str
+    pdf_file_name: str
+    pdf_url: str
+    cpcb_json: CPCBManifestJSON
+
+
+class CPCBManifestListResponse(BaseModel):
+    count: int
+    manifests: List[CPCBManifestResponse]
+
+
+class AuditTrailEntry(BaseModel):
+    batch_id: str
+    action: str
+    timestamp: str
+    actor: str = "system"
+    details: Dict[str, Any] = Field(default_factory=dict)
+    chain_tx_hash: Optional[str] = None
+
+
+class AuditTrailResponse(BaseModel):
+    batch_id: str
+    count: int
+    history: List[AuditTrailEntry]
+
+
+class AuditStakeholderDemoRequest(BaseModel):
+    batch_id: str = Field(..., min_length=3)
+    transporter_name: str = Field(default="Demo Transport Co.")
+    processor_name: str = Field(default="Demo Recycling Processor")
+    transporter_vehicle_number: Optional[str] = Field(default="KA-09-TR-1234")
+    processor_facility: Optional[str] = Field(default="Mysuru CDW Processing Yard")
+    actor: str = Field(default="demo-admin")
 
 
 # ============ LEGACY MODELS (kept for backwards compatibility) ============

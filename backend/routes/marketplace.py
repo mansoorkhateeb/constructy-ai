@@ -16,6 +16,7 @@ from models.waste import (
     ListingBoostResponse,
 )
 from services.marketplace import create_listing, list_listings, get_listing, add_inquiry, mark_sold, list_inquiries, boost_listing
+from services.batch_registry import get_batch_record
 
 
 router = APIRouter(prefix="/marketplace", tags=["Marketplace"])
@@ -24,6 +25,10 @@ router = APIRouter(prefix="/marketplace", tags=["Marketplace"])
 @router.post("/listings", response_model=MarketplaceListing, summary="Create marketplace listing")
 async def create_marketplace_listing(payload: MarketplaceCreateRequest) -> MarketplaceListing:
     # Updated for final realistic MVP - Caveat fixes applied
+    if payload.verification_status is None:
+        batch = get_batch_record(payload.batch_id)
+        if batch and batch.get("verification_status"):
+            payload = payload.model_copy(update={"verification_status": batch.get("verification_status")})
     return create_listing(payload)
 
 

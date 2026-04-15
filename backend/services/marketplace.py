@@ -12,6 +12,7 @@ from typing import List, Dict, Optional
 from uuid import uuid4
 
 from models.waste import MarketplaceCreateRequest, MarketplaceListing
+from services.audit_trail import add_audit_event
 
 
 DATA_FILE = Path(__file__).parent.parent / "data" / "marketplace_listings.json"
@@ -65,9 +66,15 @@ def create_listing(payload: MarketplaceCreateRequest) -> MarketplaceListing:
         boost_fee_inr=None,
         status="active",
         created_at=_now_iso(),
+        verification_status=payload.verification_status or ("verified" if payload.compliance_mode else "pending"),
     )
     listings.append(listing.model_dump())
     _save_json(DATA_FILE, listings)
+    add_audit_event(
+        payload.batch_id,
+        "Listed",
+        details={"listing_id": listing_id, "title": payload.title},
+    )
     return listing
 
 
@@ -114,6 +121,7 @@ def get_listing(listing_id: str) -> Optional[MarketplaceListing]:
 
 def add_inquiry(listing_id: str, buyer_name: str, buyer_phone: str, message: str) -> Dict:
     inquiries = _load_json(INQUIRY_FILE)
+    listing = get_listing(listing_id)
     row = {
         "inquiry_id": f"INQ-{uuid4().hex[:10].upper()}",
         "listing_id": listing_id,
@@ -121,12 +129,13 @@ def add_inquiry(listing_id: str, buyer_name: str, buyer_phone: str, message: str
         "buyer_phone": buyer_phone,
         "message": message,
         "response_status": "received",
-        "response_contact_phone": get_listing(listing_id).seller_phone if get_listing(listing_id) else None,
+        "response_contact_phone": listing.seller_phone if listing else None,
         "response_message": "Seller response: Received your inquiry.",
         "created_at": _now_iso(),
     }
     inquiries.append(row)
     _save_json(INQUIRY_FILE, inquiries)
+    add_audit_event(listing.batch_id if listing else listing_id, "Inquired", details={"buyer_name": buyer_name, "buyer_phone": buyer_phone})
     return row
 
 
@@ -165,6 +174,7 @@ def mark_sold(listing_id: str) -> Optional[MarketplaceListing]:
             break
     if found:
         _save_json(DATA_FILE, rows)
+        add_audit_event(found.batch_id, "Processed", details={"listing_id": listing_id, "status": "sold"})
     return found
 
 

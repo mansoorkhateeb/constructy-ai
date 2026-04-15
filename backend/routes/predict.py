@@ -17,6 +17,7 @@ import requests
 router = APIRouter(tags=["Prediction"])
 
 MODEL_API_BASE_URL = os.getenv("MODEL_API_BASE_URL", "http://127.0.0.1:8001").rstrip("/")
+VALID_CATEGORIES = {"Concrete", "Metal", "Bricks-Masonry", "Wood", "Mixed", "Other"}
 
 
 def _candidate_model_base_urls() -> list[str]:
@@ -34,9 +35,10 @@ def _candidate_model_base_urls() -> list[str]:
 
 
 def _fallback_payload(seed: str) -> dict[str, Any]:
-    categories = ["Concrete", "Bricks-Masonry", "Wood", "Mixed", "Other"]
+    categories = ["Concrete", "Metal", "Bricks-Masonry", "Wood", "Mixed", "Other"]
     tags_map: dict[str, list[str]] = {
         "Concrete": ["construction", "rubble", "mineral"],
+        "Metal": ["scrap", "alloy", "recyclable"],
         "Bricks-Masonry": ["masonry", "brick", "demolition"],
         "Wood": ["timber", "organic", "reusable"],
         "Mixed": ["mixed-stream", "manual-sort-needed", "site-waste"],
@@ -50,6 +52,45 @@ def _fallback_payload(seed: str) -> dict[str, Any]:
         "tags": tags_map[category],
         "confidence": 0.41,
         "message": f"Fallback prediction: {category}",
+        "fallback_used": True,
+        "model_reachable": False,
+    }
+
+
+def _normalize_prediction_payload(data: Any, *, base_url: str) -> dict[str, Any]:
+    if not isinstance(data, dict):
+        raise ValueError("Model response was not a JSON object")
+
+    raw_category = str(data.get("category", "")).strip()
+    category_map = {c.lower(): c for c in VALID_CATEGORIES}
+    category = category_map.get(raw_category.lower())
+    if not category:
+        raise ValueError(f"Model response had invalid category: {raw_category!r}")
+
+    raw_tags = data.get("tags")
+    if isinstance(raw_tags, list):
+        tags = [str(tag).strip() for tag in raw_tags if str(tag).strip()]
+    else:
+        tags = []
+
+    try:
+        confidence = float(data.get("confidence", 0.0))
+    except (TypeError, ValueError):
+        confidence = 0.0
+    confidence = max(0.0, min(confidence, 1.0))
+
+    message = str(data.get("message") or f"Detected as {category}").strip()
+    status = str(data.get("status") or "success")
+
+    return {
+        "status": status,
+        "category": category,
+        "tags": tags,
+        "confidence": confidence,
+        "message": message,
+        "fallback_used": bool(data.get("fallback_used", False)),
+        "model_reachable": True,
+        "model_api_base_url": base_url,
     }
 
 
@@ -76,9 +117,8 @@ async def predict_waste(file: UploadFile = File(...)):
                         )
                     if response.status_code == 200:
                         data = response.json()
-                        if isinstance(data, dict):
-                            data.setdefault("model_api_base_url", base_url)
-                        return JSONResponse(content=data)
+                        normalized = _normalize_prediction_payload(data, base_url=base_url)
+                        return JSONResponse(content=normalized)
                     last_error = RuntimeError(f"Model service returned {response.status_code}: {response.text}")
                 except Exception as exc:
                     last_error = exc

@@ -28,6 +28,8 @@ from routes.marketplace import router as marketplace_router
 from routes.dpp import router as dpp_router
 from routes.buyers import router as buyers_router
 from routes.predict import router as predict_router
+from routes.cpcb import router as cpcb_router
+from routes.audit import router as audit_router
 
 try:
     from dotenv import load_dotenv
@@ -90,6 +92,8 @@ app.include_router(marketplace_router)
 app.include_router(dpp_router)
 app.include_router(buyers_router)
 app.include_router(predict_router)
+app.include_router(cpcb_router)
+app.include_router(audit_router)
 
 # Include LEGACY routers (backwards compatibility)
 app.include_router(analyze_router)
@@ -112,6 +116,8 @@ async def root():
             "decide": "/decide - Rule-based decision with value",
             "create_batch": "/create-batch - Create batch with QR and optional blockchain",
             "predict": "/predict - Upload image for OpenCLIP category + tags",
+            "cpcb": "/cpcb/generate-manifest - Generate CPCB manifest PDF + JSON",
+            "audit_trail": "/audit-trail/{batch_id} - Compliance action history",
             "marketplace": "/marketplace/listings - OLX mode listings",
             "dpp": "/dpp/register - Mock DPP record for compliance mode",
             "analyze": "/analyze - Analyze waste material",

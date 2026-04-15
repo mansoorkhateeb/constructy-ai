@@ -1,0 +1,183 @@
+[
+  {
+    "batch_id": "BATCH-20260415-4C31A8EA",
+    "action": "Created",
+    "timestamp": "2026-04-15T17:41:48Z",
+    "actor": "system",
+    "details": {
+      "compliance_mode": true,
+      "verification_status": "verified"
+    },
+    "chain_tx_hash": "0x8627c3b713383654a081417868ab2b50b2022c80f16b0b468c5f95fc9eb27640"
+  },
+  {
+    "batch_id": "BATCH-20260415-4C31A8EA",
+    "action": "Decided",
+    "timestamp": "2026-04-15T17:41:48Z",
+    "actor": "system",
+    "details": {
+      "action": "Recycle",
+      "economic_value_inr": 4800.0
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-A314F62B",
+    "action": "Created",
+    "timestamp": "2026-04-15T17:44:24Z",
+    "actor": "system",
+    "details": {
+      "compliance_mode": false,
+      "verification_status": "pending"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-A314F62B",
+    "action": "Decided",
+    "timestamp": "2026-04-15T17:44:24Z",
+    "actor": "system",
+    "details": {
+      "action": "Recycle",
+      "economic_value_inr": 4800.0
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-A314F62B",
+    "action": "Listed",
+    "timestamp": "2026-04-15T17:44:33Z",
+    "actor": "system",
+    "details": {
+      "listing_id": "LST-3BE2A77434",
+      "title": "Concrete Reinforced - 12 tons"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Created",
+    "timestamp": "2026-04-15T17:51:13Z",
+    "actor": "system",
+    "details": {
+      "compliance_mode": false,
+      "verification_status": "pending"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Decided",
+    "timestamp": "2026-04-15T17:51:13Z",
+    "actor": "system",
+    "details": {
+      "action": "Recycle",
+      "economic_value_inr": 9600.0
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Transporter Assigned",
+    "timestamp": "2026-04-15T17:56:18Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "transporter",
+      "name": "Demo Transport Co.",
+      "vehicle_number": "KA-09-TR-1234",
+      "status": "assigned"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "In Transit",
+    "timestamp": "2026-04-15T17:56:18Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "transporter",
+      "name": "Demo Transport Co.",
+      "vehicle_number": "KA-09-TR-1234",
+      "status": "in_transit"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Received by Processor",
+    "timestamp": "2026-04-15T17:56:18Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "processor",
+      "name": "Demo Recycling Processor",
+      "facility": "Mysuru CDW Processing Yard",
+      "status": "received"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Processed",
+    "timestamp": "2026-04-15T17:56:18Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "processor",
+      "name": "Demo Recycling Processor",
+      "facility": "Mysuru CDW Processing Yard",
+      "status": "processed"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Transporter Assigned",
+    "timestamp": "2026-04-15T17:56:26Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "transporter",
+      "name": "Demo Transport Co.",
+      "vehicle_number": "KA-09-TR-1234",
+      "status": "assigned"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "In Transit",
+    "timestamp": "2026-04-15T17:56:26Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "transporter",
+      "name": "Demo Transport Co.",
+      "vehicle_number": "KA-09-TR-1234",
+      "status": "in_transit"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Received by Processor",
+    "timestamp": "2026-04-15T17:56:26Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "processor",
+      "name": "Demo Recycling Processor",
+      "facility": "Mysuru CDW Processing Yard",
+      "status": "received"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-184E8FFB",
+    "action": "Processed",
+    "timestamp": "2026-04-15T17:56:26Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "processor",
+      "name": "Demo Recycling Processor",
+      "facility": "Mysuru CDW Processing Yard",
+      "status": "processed"
+    },
+    "chain_tx_hash": null
+  }
+]

@@ -127,5 +127,29 @@
     "boost_fee_inr": null,
     "status": "sold",
     "created_at": "2026-04-15T08:31:21Z"
+  },
+  {
+    "listing_id": "LST-3BE2A77434",
+    "batch_id": "BATCH-20260415-A314F62B",
+    "title": "Concrete Reinforced - 12 tons",
+    "description": "Batch BATCH-20260415-A314F62B. Concrete (Reinforced), 12 tons at Mysuru.",
+    "primary_category": "Concrete",
+    "subcategory": "Reinforced",
+    "quantity_tons": 12.0,
+    "location": "Mysuru",
+    "seller_name": "Site Contractor",
+    "seller_phone": "+91-9000000000",
+    "asking_price_inr": 4800.0,
+    "suggested_price_inr": 4800.0,
+    "compliance_mode": false,
+    "dpp_enabled": false,
+    "blockchain_hash": "0x3087872c7521c4ed03657c7eabf462598a6b842faec9fde782e76b6626815d17",
+    "photo_url": null,
+    "is_boosted": false,
+    "boost_expires_at": null,
+    "boost_fee_inr": null,
+    "status": "active",
+    "created_at": "2026-04-15T17:44:33Z",
+    "verification_status": "pending"
   }
 ]

@@ -1,0 +1,16 @@
+[
+  {
+    "user_key": "+917019397885",
+    "is_pro_tier": true,
+    "cpcb_registration_number": "SADQSADA",
+    "gstin": null,
+    "mobile_number": "+917019397885",
+    "otp_verified": true,
+    "certificate_file_name": null,
+    "certificate_file_url": null,
+    "anchor_audit_hash": true,
+    "status": "verified",
+    "verified_at": "2026-04-15T17:41:36Z",
+    "rejection_reason": null
+  }
+]
