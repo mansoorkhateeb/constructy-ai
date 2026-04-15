@@ -6,10 +6,13 @@ import { useRouter } from 'next/navigation'
 import {
   ArrowLeft,
   ArrowRight,
+  CheckCheck,
   Camera,
   CheckCircle2,
   ChevronRight,
+  FileBadge2,
   Loader2,
+  ShieldAlert,
   ShieldCheck,
   Sparkles,
   Wand2,
@@ -24,7 +27,8 @@ import {
   SelectValue,
 } from '@/components/ui/select'
 import { ThemeToggle } from '@/components/ui/theme-toggle'
-import { api, type BatchRecord, type CPCBDetails, type DecideResponse, type PrimaryCategory, type TagLevel } from '@/lib/api'
+import { api, type BatchRecord, type CPCBDetails, type ContractorVerificationInput, type DecideResponse, type PrimaryCategory, type TagLevel } from '@/lib/api'
+import { upsertStoredBatch } from '@/lib/batch-store'
 import {
   buildCpcbDefaults,
   cpcbPresets,
@@ -41,9 +45,11 @@ type BatchPayload = {
   location: string
   compliance_mode: boolean
   cpcb_details?: CPCBDetails
+  verification_details?: ContractorVerificationInput
   photo?: string | null // base64 data ONLY (back-compat)
   photo_data_url?: string | null
   photo_name?: string
+  photo_hash?: string | null
 }
 
 const primaryCategories: PrimaryCategory[] = ['Concrete', 'Metal', 'Bricks-Masonry', 'Wood', 'Mixed', 'Other']
@@ -146,6 +152,18 @@ export default function BatchCreateForm({
   const [presetName, setPresetName] = useState(cpcbPresets[0]?.name ?? 'Default')
   const [cpcbDetails, setCpcbDetails] = useState<CPCBDetails>(() => buildCpcbDefaults('Concrete'))
   const [showComplianceDetails, setShowComplianceDetails] = useState(true)
+  const [isProTier, setIsProTier] = useState(false)
+  const [verification, setVerification] = useState<ContractorVerificationInput>({
+    is_pro_tier: false,
+    cpcb_registration_number: '',
+    gstin: '',
+    mobile_number: '',
+    otp_verified: false,
+    anchor_audit_hash: false,
+  })
+  const [otpInput, setOtpInput] = useState('')
+  const [otpInfo, setOtpInfo] = useState<string | null>(null)
+  const [verificationError, setVerificationError] = useState<string | null>(null)
 
   const [suggestionNote, setSuggestionNote] = useState<string | null>(null)
   const [loadingSuggestion, setLoadingSuggestion] = useState(false)
@@ -155,6 +173,7 @@ export default function BatchCreateForm({
   const [photoName, setPhotoName] = useState('')
   const [photoError, setPhotoError] = useState<string | null>(null)
   const [predictionNote, setPredictionNote] = useState<string | null>(null)
+  const [photoHash, setPhotoHash] = useState<string | null>(null)
 
   const [formError, setFormError] = useState<string | null>(null)
   const [submitting, setSubmitting] = useState(false)
@@ -165,6 +184,10 @@ export default function BatchCreateForm({
     if (!complianceMode) return true
     return Object.values(cpcbDetails).every((value) => String(value).trim().length > 0)
   }, [cpcbDetails, complianceMode, location, quantityTons, subcategory])
+
+  useEffect(() => {
+    setVerification((prev) => ({ ...prev, is_pro_tier: isProTier }))
+  }, [isProTier])
 
   const applySuggestedClassification = async (category: PrimaryCategory, imageBase64?: string | null) => {
     setLoadingSuggestion(true)
@@ -223,6 +246,10 @@ export default function BatchCreateForm({
       setPhotoDataUrl(dataUrl)
       const b64 = stripBase64Data(dataUrl)
       setPhotoBase64(b64)
+      const encoded = new TextEncoder().encode(b64)
+      const digest = await crypto.subtle.digest('SHA-256', encoded)
+      const hashHex = Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, '0')).join('')
+      setPhotoHash(hashHex)
       setPhotoError(null)
       setPredictionNote(null)
 
@@ -243,11 +270,13 @@ export default function BatchCreateForm({
           await applySuggestedClassification(nextPrimary, b64)
         }
         setPredictionNote(
-          `Image model: ${predicted.message} (${Math.round((predicted.confidence ?? 0) * 100)}%)` +
+          `${predicted.fallback_used ? 'Fallback model' : 'Image model'}: ${predicted.message} (${Math.round((predicted.confidence ?? 0) * 100)}%)` +
+          (predicted.fallback_used ? ' • running in offline-safe mode' : '') +
           (predicted.tags?.length ? ` • tags: ${predicted.tags.join(', ')}` : '')
         )
       } catch {
         await applySuggestedClassification(primaryCategory, b64)
+        setPredictionNote('Image prediction unavailable. Applied resilient defaults so you can continue.')
       }
 
     } catch (e) {
@@ -268,6 +297,11 @@ export default function BatchCreateForm({
     if (!quantityTons || quantityTons <= 0) return 'Quantity must be more than 0.'
     if (complianceMode && Object.values(cpcbDetails).some((value) => !String(value).trim())) {
       return 'Please complete all CPCB fields or disable compliance.'
+    }
+    if (isProTier) {
+      if (!verification.mobile_number?.trim()) return 'Pro verification requires mobile number.'
+      if (!verification.cpcb_registration_number?.trim()) return 'Pro verification requires CPCB registration number.'
+      if (!verification.otp_verified) return 'Please verify OTP for Pro verification.'
     }
     return null
   }
@@ -294,9 +328,25 @@ export default function BatchCreateForm({
         location: location.trim(),
         compliance_mode: complianceMode,
         cpcb_details: complianceMode ? cpcbDetails : undefined,
+        verification_details:
+          isProTier ||
+          Boolean(verification.mobile_number.trim()) ||
+          Boolean(verification.cpcb_registration_number?.trim()) ||
+          Boolean(verification.otp_verified) ||
+          Boolean(verification.certificate_file_url)
+            ? {
+                ...verification,
+                is_pro_tier: isProTier,
+                cpcb_registration_number: verification.cpcb_registration_number?.trim() || undefined,
+                gstin: verification.gstin?.trim() || undefined,
+                certificate_file_name: verification.certificate_file_name || undefined,
+                certificate_file_url: verification.certificate_file_url || undefined,
+              }
+            : undefined,
         photo: photoBase64,
         photo_data_url: photoDataUrl,
         photo_name: photoName,
+        photo_hash: photoHash,
       }
       const decideRes = await api.decide({
         primary_category: payload.primary_category,
@@ -315,6 +365,8 @@ export default function BatchCreateForm({
         location: payload.location,
         compliance_mode: payload.compliance_mode,
         cpcb_details: payload.compliance_mode ? payload.cpcb_details : undefined,
+        verification_details: payload.verification_details,
+        photo_hash: payload.photo_hash ?? undefined,
       })
 
       const next: BatchCreateResult = {
@@ -325,10 +377,18 @@ export default function BatchCreateForm({
       }
 
       setResult(next)
+      upsertStoredBatch({
+        batch_id: batchRes.batch_id,
+        created_at: new Date().toISOString(),
+        status: 'active',
+        payload,
+        decision: decideRes.decision,
+        batchRecord: batchRes,
+      })
       if (typeof window !== 'undefined') {
         window.sessionStorage.setItem(LAST_RESULT_KEY, JSON.stringify(next))
       }
-      setStep(4)
+      router.push('/analysis')
     } finally {
       setSubmitting(false)
     }
@@ -351,9 +411,9 @@ export default function BatchCreateForm({
   const stepLabel = useMemo(() => {
     if (step === 1) return 'Upload'
     if (step === 2) return 'Details'
-    if (step === 3) return complianceMode ? 'Compliance' : 'Review'
+    if (step === 3) return (complianceMode || isProTier) ? 'Compliance & Verify' : 'Review'
     return 'Created'
-  }, [complianceMode, step])
+  }, [complianceMode, isProTier, step])
 
   const summary = useMemo(() => {
     const lines = [
@@ -363,9 +423,11 @@ export default function BatchCreateForm({
       { k: 'Location', v: location || '—' },
       { k: 'Photo', v: photoDataUrl ? 'Ready' : 'None' },
       { k: 'Compliance', v: complianceMode ? 'On' : 'Off' },
+      { k: 'Tier', v: isProTier ? 'Pro' : 'Standard' },
+      { k: 'Verification', v: verification.otp_verified ? 'OTP Verified' : 'Pending' },
     ]
     return lines
-  }, [complianceMode, location, photoDataUrl, primaryCategory, quantityTons, subcategory])
+  }, [complianceMode, isProTier, location, photoDataUrl, primaryCategory, quantityTons, subcategory, verification.otp_verified])
 
   return (
     <div className="max-w-6xl mx-auto">
@@ -649,6 +711,19 @@ export default function BatchCreateForm({
                   </div>
                   <Toggle checked={complianceMode} onChange={setComplianceMode} label={complianceMode ? 'On' : 'Off'} />
                 </div>
+
+                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 rounded-2xl border border-border bg-muted/20 p-4">
+                  <div className="min-w-0">
+                    <p className="text-sm font-semibold flex items-center gap-2">
+                      <FileBadge2 className="h-4 w-4 text-primary" />
+                      Contractor tier
+                    </p>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      Pro tier requires quick verification (CPCB Reg + OTP).
+                    </p>
+                  </div>
+                  <Toggle checked={isProTier} onChange={setIsProTier} label={isProTier ? 'Pro' : 'Standard'} />
+                </div>
               </CardContent>
             </Card>
           ) : null}
@@ -664,8 +739,118 @@ export default function BatchCreateForm({
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {complianceMode ? (
+                {(complianceMode || isProTier) ? (
                   <>
+                    <div className="rounded-2xl border border-border bg-background/40 p-4">
+                      <p className="text-sm font-semibold flex items-center gap-2">
+                        {verification.otp_verified ? <CheckCheck className="h-4 w-4 text-emerald-500" /> : <ShieldAlert className="h-4 w-4 text-amber-500" />}
+                        Verification details
+                      </p>
+                      <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 mt-3">
+                        <div>
+                          <label className="text-sm font-semibold">CPCB Registration Number {isProTier ? '*' : ''}</label>
+                          <input
+                            className="mt-2 w-full h-10 input-soft px-3 text-sm"
+                            value={verification.cpcb_registration_number ?? ''}
+                            onChange={(e) => setVerification((prev) => ({ ...prev, cpcb_registration_number: e.target.value }))}
+                            placeholder="e.g. CPCB/KA/2025/00123"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-semibold">GSTIN (optional)</label>
+                          <input
+                            className="mt-2 w-full h-10 input-soft px-3 text-sm"
+                            value={verification.gstin ?? ''}
+                            onChange={(e) => setVerification((prev) => ({ ...prev, gstin: e.target.value.toUpperCase() }))}
+                            placeholder="29ABCDE1234F1Z5"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-semibold">Mobile number {isProTier ? '*' : ''}</label>
+                          <input
+                            className="mt-2 w-full h-10 input-soft px-3 text-sm"
+                            value={verification.mobile_number}
+                            onChange={(e) => setVerification((prev) => ({ ...prev, mobile_number: e.target.value, otp_verified: false }))}
+                            placeholder="+919900001234"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-sm font-semibold">OTP</label>
+                          <div className="mt-2 flex gap-2">
+                            <input
+                              className="h-10 input-soft px-3 text-sm flex-1"
+                              value={otpInput}
+                              onChange={(e) => setOtpInput(e.target.value)}
+                              placeholder="Enter OTP"
+                            />
+                            <Button
+                              variant="outline"
+                              type="button"
+                              onClick={async () => {
+                                setVerificationError(null)
+                                const mobile = verification.mobile_number.trim()
+                                if (!mobile) {
+                                  setVerificationError('Enter mobile number first.')
+                                  return
+                                }
+                                const otp = await api.sendVerificationOtp({ mobile_number: mobile })
+                                setOtpInfo(`Demo OTP: ${otp.demo_otp} (expires ${new Date(otp.expires_at).toLocaleTimeString()})`)
+                              }}
+                            >
+                              Send OTP
+                            </Button>
+                          </div>
+                          <div className="mt-2">
+                            <Button
+                              size="sm"
+                              type="button"
+                              onClick={async () => {
+                                const mobile = verification.mobile_number.trim()
+                                const res = await api.verifyOtp({ mobile_number: mobile, otp: otpInput.trim() })
+                                setVerification((prev) => ({ ...prev, otp_verified: res.verified }))
+                                setVerificationError(res.verified ? null : res.message)
+                                if (res.verified) setOtpInfo('OTP verified successfully.')
+                              }}
+                            >
+                              Verify OTP
+                            </Button>
+                          </div>
+                        </div>
+                        <div className="sm:col-span-2">
+                          <label className="text-sm font-semibold">CPCB certificate PDF (optional)</label>
+                          <input
+                            type="file"
+                            accept=".pdf,application/pdf"
+                            className="mt-2 w-full text-sm"
+                            onChange={async (e) => {
+                              const file = e.target.files?.[0]
+                              if (!file) return
+                              const uploaded = await api.uploadCertificate(file)
+                              setVerification((prev) => ({
+                                ...prev,
+                                certificate_file_name: uploaded.file_name,
+                                certificate_file_url: uploaded.file_url,
+                              }))
+                              setOtpInfo(`Uploaded: ${uploaded.file_name}`)
+                            }}
+                          />
+                        </div>
+                      </div>
+                      <div className="mt-3">
+                        <Toggle
+                          checked={Boolean(verification.anchor_audit_hash)}
+                          onChange={(v) => setVerification((prev) => ({ ...prev, anchor_audit_hash: v }))}
+                          label="Anchor compliance audit hash (optional)"
+                        />
+                      </div>
+                      {otpInfo ? <p className="text-xs text-muted-foreground mt-2">{otpInfo}</p> : null}
+                      {verificationError ? (
+                        <div className="mt-2 rounded-xl border border-destructive/20 bg-destructive/10 p-2 text-xs">
+                          {verificationError}
+                        </div>
+                      ) : null}
+                    </div>
+
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div>
                         <label className="text-sm font-semibold">Site preset</label>
@@ -760,8 +945,8 @@ export default function BatchCreateForm({
                 </CardDescription>
               </CardHeader>
               <CardContent className="space-y-4">
-                {result ? (
-                  <>
+                    {result ? (
+                      <>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                       <div className="rounded-2xl border border-border bg-background/40 p-4">
                         <p className="text-xs text-muted-foreground">Batch ID</p>
@@ -808,13 +993,35 @@ export default function BatchCreateForm({
                       </div>
                     )}
 
+                    <div className="rounded-2xl border border-border bg-background/40 p-4">
+                      <p className="text-xs text-muted-foreground">Verification status</p>
+                      <p className="text-sm font-semibold mt-1 capitalize">{result.batchRecord.verification_status ?? 'pending'}</p>
+                    </div>
+
                     <div className="flex flex-col sm:flex-row gap-2">
-                      <Link href="/marketplace/new" className="flex-1">
-                        <Button className="w-full">
-                          Prepare listing
-                          <ArrowRight className="h-4 w-4 ml-2" />
-                        </Button>
-                      </Link>
+                      <Button
+                        className="w-full sm:flex-1"
+                        onClick={() => {
+                          if (!result) return
+                          const photo_url =
+                            result.payload.photo_data_url ??
+                            (result.payload.photo ? `data:image/jpeg;base64,${result.payload.photo}` : undefined)
+                          const draft = {
+                            batchRecord: result.batchRecord,
+                            payload: result.payload,
+                            decision: result.decision,
+                            dpp_enabled: Boolean(result.batchRecord?.compliance_mode),
+                            marketplace_enabled: true,
+                            photo_url,
+                            photo_name: result.payload.photo_name,
+                          }
+                          sessionStorage.setItem('marketplaceDraft', JSON.stringify(draft))
+                          window.location.href = '/marketplace/new'
+                        }}
+                      >
+                        Prepare listing
+                        <ArrowRight className="h-4 w-4 ml-2" />
+                      </Button>
                       <Link href="/dashboard" className="flex-1">
                         <Button variant="outline" className="w-full">
                           Back to dashboard

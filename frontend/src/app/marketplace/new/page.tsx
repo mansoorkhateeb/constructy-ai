@@ -80,6 +80,10 @@ export default function NewMarketplaceListingPage() {
       }
     }
     if (!parsed) return
+    if (raw && parsed?.batchRecord?.batch_id) {
+      // normalize incoming draft so refresh/back navigation still keeps prefill stable
+      sessionStorage.setItem('marketplaceDraft', JSON.stringify(parsed))
+    }
     setDraft(parsed)
     const p = parsed.payload
     const d = parsed.decision
@@ -152,6 +156,7 @@ export default function NewMarketplaceListingPage() {
         dpp_enabled: !!draft.dpp_enabled,
         blockchain_hash: draft.batchRecord.blockchain_hash,
         photo_url: photoUrl,
+        verification_status: draft.batchRecord.verification_status,
       })
 
       linkListing(draft.batchRecord.batch_id, listing.listing_id)

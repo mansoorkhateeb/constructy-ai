@@ -7,6 +7,7 @@ const API_BASE_URL = process.env.NEXT_PUBLIC_API_BASE_URL || 'http://127.0.0.1:8
 
 export type PrimaryCategory = 'Concrete' | 'Metal' | 'Bricks-Masonry' | 'Wood' | 'Mixed' | 'Other'
 export type TagLevel = 'Low' | 'Medium' | 'High'
+export type VerificationStatus = 'verified' | 'pending' | 'rejected'
 
 export interface AISuggestion {
   subcategory: string
@@ -64,6 +65,8 @@ export interface CreateBatchRequest {
   location?: string
   compliance_mode?: boolean
   cpcb_details?: CPCBDetails
+  verification_details?: ContractorVerificationInput
+  photo_hash?: string
 }
 
 export interface BatchRecord {
@@ -77,6 +80,9 @@ export interface BatchRecord {
   dpp_verification_status?: string
   dpp_verify_url?: string
   dpp_error?: string
+  verification_status?: VerificationStatus
+  verification_details?: ContractorVerificationRecord
+  photo_hash?: string
 }
 
 export interface CPCBDetails {
@@ -91,6 +97,23 @@ export interface CPCBDetails {
   transporter_contact: string
   receiver_facility_name: string
   receiver_facility_address: string
+}
+
+export interface ContractorVerificationInput {
+  is_pro_tier: boolean
+  cpcb_registration_number?: string
+  gstin?: string
+  mobile_number: string
+  otp_verified: boolean
+  certificate_file_name?: string
+  certificate_file_url?: string
+  anchor_audit_hash?: boolean
+}
+
+export interface ContractorVerificationRecord extends ContractorVerificationInput {
+  status: VerificationStatus
+  verified_at?: string
+  rejection_reason?: string
 }
 
 export interface MarketplaceCreateRequest {
@@ -109,6 +132,7 @@ export interface MarketplaceCreateRequest {
   dpp_enabled?: boolean
   blockchain_hash?: string
   photo_url?: string
+  verification_status?: VerificationStatus
 }
 
 export interface MarketplaceListing {
@@ -133,6 +157,7 @@ export interface MarketplaceListing {
   boost_fee_inr?: number
   status: string
   created_at: string
+  verification_status: VerificationStatus
 }
 
 export interface MarketplaceListResponse {
@@ -294,6 +319,80 @@ export interface PredictResponse {
   tags: string[]
   confidence: number
   message: string
+  fallback_used?: boolean
+  model_reachable?: boolean
+  model_api_base_url?: string
+}
+
+export interface OtpSendRequest {
+  mobile_number: string
+  purpose?: string
+}
+
+export interface OtpSendResponse {
+  mobile_number: string
+  otp_sent: boolean
+  demo_otp: string
+  expires_at: string
+}
+
+export interface OtpVerifyRequest {
+  mobile_number: string
+  otp: string
+}
+
+export interface OtpVerifyResponse {
+  mobile_number: string
+  verified: boolean
+  message: string
+}
+
+export interface CertificateUploadResponse {
+  file_name: string
+  file_url: string
+}
+
+export interface CPCBManifestGenerateRequest {
+  batch_id: string
+  notes?: string
+}
+
+export interface CPCBManifestResponse {
+  manifest_id: string
+  batch_id: string
+  generated_at: string
+  pdf_file_name: string
+  pdf_url: string
+  cpcb_json: Record<string, any>
+}
+
+export interface CPCBManifestListResponse {
+  count: number
+  manifests: CPCBManifestResponse[]
+}
+
+export interface AuditTrailEntry {
+  batch_id: string
+  action: string
+  timestamp: string
+  actor: string
+  details: Record<string, any>
+  chain_tx_hash?: string
+}
+
+export interface AuditTrailResponse {
+  batch_id: string
+  count: number
+  history: AuditTrailEntry[]
+}
+
+export interface AuditStakeholderDemoRequest {
+  batch_id: string
+  transporter_name?: string
+  processor_name?: string
+  transporter_vehicle_number?: string
+  processor_facility?: string
+  actor?: string
 }
 
 // ========== LEGACY TYPES (backwards compatibility) ==========
@@ -597,6 +696,59 @@ class ApiClient {
 
   async linkDppListing(data: DPPLinkListingRequest): Promise<DPPLinkListingResponse> {
     return this.request<DPPLinkListingResponse>('/dpp/link-listing', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async sendVerificationOtp(data: OtpSendRequest): Promise<OtpSendResponse> {
+    return this.request<OtpSendResponse>('/cpcb/send-otp', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async verifyOtp(data: OtpVerifyRequest): Promise<OtpVerifyResponse> {
+    return this.request<OtpVerifyResponse>('/cpcb/verify-otp', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async uploadCertificate(file: File): Promise<CertificateUploadResponse> {
+    const form = new FormData()
+    form.append('file', file)
+    return this.upload<CertificateUploadResponse>('/cpcb/upload-certificate', form)
+  }
+
+  async generateCpcbManifest(data: CPCBManifestGenerateRequest): Promise<CPCBManifestResponse> {
+    return this.request<CPCBManifestResponse>('/cpcb/generate-manifest', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async getCpcbManifests(): Promise<CPCBManifestListResponse> {
+    return this.request<CPCBManifestListResponse>('/cpcb/manifests')
+  }
+
+  getCpcbManifestDownloadUrl(fileName: string): string {
+    return `${this.baseUrl}/cpcb/manifests/${encodeURIComponent(fileName)}`
+  }
+
+  async getAuditTrail(batchId: string): Promise<AuditTrailResponse> {
+    return this.request<AuditTrailResponse>(`/cpcb/audit-trail/${batchId}`)
+  }
+
+  async addAuditDemoTransport(data: AuditStakeholderDemoRequest): Promise<AuditTrailResponse> {
+    return this.request<AuditTrailResponse>('/audit-trail/demo-transport', {
+      method: 'POST',
+      body: JSON.stringify(data),
+    })
+  }
+
+  async addAuditDemoProcessing(data: AuditStakeholderDemoRequest): Promise<AuditTrailResponse> {
+    return this.request<AuditTrailResponse>('/audit-trail/demo-processing', {
       method: 'POST',
       body: JSON.stringify(data),
     })

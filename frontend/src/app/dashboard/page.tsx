@@ -95,6 +95,7 @@ export default function DashboardOverviewPage() {
         dpp_enabled: Boolean(batch?.batchRecord?.compliance_mode),
         blockchain_hash: batch?.batchRecord?.blockchain_hash,
         photo_url: p?.photo_data_url,
+        verification_status: batch?.batchRecord?.verification_status,
       })
       linkListing(batch.batch_id, listing.listing_id)
       refreshBatches()
@@ -269,7 +270,10 @@ export default function DashboardOverviewPage() {
                          <Link href="/analysis" className="inline-flex">
                            <Button variant="ghost" size="sm">Open analysis</Button>
                          </Link>
-                      </div>
+                         <Link href="/compliance" className="inline-flex">
+                           <Button variant="ghost" size="sm">Export to CPCB</Button>
+                         </Link>
+                       </div>
                     </div>
                   </div>
                 </div>

@@ -15,6 +15,7 @@ import {
   IndianRupee,
   Orbit,
   Rocket,
+  FileBadge2,
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -47,10 +48,32 @@ export default function AnalysisPage() {
   const [batchRecord, setBatchRecord] = useState<any>(null)
   const [enableDpp, setEnableDpp] = useState(false)
   const [enableMarketplace, setEnableMarketplace] = useState(false)
+  const [manifestStatus, setManifestStatus] = useState<string | null>(null)
 
   useEffect(() => {
     const run = async () => {
       try {
+        const precomputedRaw = sessionStorage.getItem('technotsav.lastBatchResult.v1')
+        if (precomputedRaw) {
+          const precomputed = JSON.parse(precomputedRaw)
+          setPayload(precomputed.payload ?? null)
+          setDecision(precomputed.decision ?? null)
+          setBuyers(precomputed.nearby_buyers ?? [])
+          setBatchRecord(precomputed.batchRecord ?? null)
+          if (precomputed.batchRecord?.batch_id) {
+            upsertStoredBatch({
+              batch_id: precomputed.batchRecord.batch_id,
+              created_at: new Date().toISOString(),
+              status: 'active',
+              payload: precomputed.payload,
+              decision: precomputed.decision,
+              batchRecord: precomputed.batchRecord,
+            })
+          }
+          setLoading(false)
+          return
+        }
+
         const raw = sessionStorage.getItem('newBatchPayload')
         if (!raw) {
           setError('No batch data found. Please start from Dashboard.')
@@ -209,10 +232,25 @@ export default function AnalysisPage() {
                     <p className="text-xs mt-1 text-muted-foreground break-all">
                       Blockchain hash: {batchRecord.blockchain_hash}
                     </p>
-                      <Button variant="outline" size="sm" className="mt-3 rounded-xl">
+                      <Button
+                        variant="outline"
+                        size="sm"
+                        className="mt-3 rounded-xl"
+                        onClick={async () => {
+                          if (!batchRecord?.batch_id) return
+                          try {
+                            const m = await api.generateCpcbManifest({ batch_id: batchRecord.batch_id })
+                            setManifestStatus(`Generated manifest: ${m.manifest_id}`)
+                            window.open(api.getCpcbManifestDownloadUrl(m.pdf_file_name), '_blank')
+                          } catch (e) {
+                            setManifestStatus(e instanceof Error ? e.message : 'Failed to generate CPCB manifest')
+                          }
+                        }}
+                      >
                         <FileUp className="w-4 h-4 mr-2" />
-                        Export to CPCB Portal
+                        Export to CPCB
                       </Button>
+                      {manifestStatus ? <p className="text-xs mt-2 text-muted-foreground">{manifestStatus}</p> : null}
                       {batchRecord?.cpcb_details && (
                           <div className="mt-3 rounded-2xl bg-background/60 p-3 border border-border">
                           <p className="text-xs font-medium">CPCB Form Summary</p>
@@ -335,6 +373,12 @@ export default function AnalysisPage() {
             </Link>
             <Link href="/dashboard/seller">
               <Button variant="outline" className="rounded-2xl">Seller Dashboard</Button>
+            </Link>
+            <Link href="/compliance">
+              <Button variant="outline" className="rounded-2xl">
+                <FileBadge2 className="w-4 h-4 mr-1" />
+                Compliance Center
+              </Button>
             </Link>
           </div>
         </motion.div>

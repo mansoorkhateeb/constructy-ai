@@ -10,6 +10,16 @@ import { api, MarketplaceListing } from '@/lib/api'
 
 const CATEGORIES = ['All', 'Concrete', 'Metal', 'Bricks-Masonry', 'Wood', 'Mixed', 'Other']
 
+function verificationBadge(status: MarketplaceListing['verification_status']) {
+  if (status === 'verified') {
+    return <span className="inline-flex items-center px-2 py-1 rounded-full bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 text-[11px] font-semibold">Verified</span>
+  }
+  if (status === 'rejected') {
+    return <span className="inline-flex items-center px-2 py-1 rounded-full bg-red-500/15 text-red-700 dark:text-red-300 text-[11px] font-semibold">Rejected</span>
+  }
+  return <span className="inline-flex items-center px-2 py-1 rounded-full bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[11px] font-semibold">Pending</span>
+}
+
 export default function MarketplacePage() {
   const [rows, setRows] = useState<MarketplaceListing[]>([])
   const [loading, setLoading] = useState(true)
@@ -125,11 +135,14 @@ export default function MarketplacePage() {
                     <div className="mb-3">
                       <div className="flex items-start justify-between gap-2 mb-2">
                         <h3 className="font-bold text-sm sm:text-base line-clamp-2">{listing.title}</h3>
-                        {listing.is_boosted && (
-                          <span className="flex-shrink-0 inline-flex items-center px-2 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-semibold">
-                            Featured
-                          </span>
-                        )}
+                        <div className="flex flex-col items-end gap-1">
+                          {listing.is_boosted && (
+                            <span className="flex-shrink-0 inline-flex items-center px-2 py-1 rounded-full bg-amber-500/20 text-amber-700 dark:text-amber-400 text-xs font-semibold">
+                              Featured
+                            </span>
+                          )}
+                          {verificationBadge(listing.verification_status)}
+                        </div>
                       </div>
                       <p className="text-xs sm:text-sm text-muted-foreground line-clamp-2">{listing.description}</p>
                     </div>

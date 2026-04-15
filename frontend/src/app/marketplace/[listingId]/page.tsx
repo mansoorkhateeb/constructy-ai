@@ -100,6 +100,18 @@ export default function MarketplaceDetailPage() {
                 <Badge>{listing.primary_category}</Badge>
                 <Badge variant="secondary">{listing.subcategory}</Badge>
                 <Badge variant="outline">{listing.quantity_tons} tons</Badge>
+                <Badge
+                  variant="outline"
+                  className={
+                    listing.verification_status === 'verified'
+                      ? 'border-emerald-500/40 text-emerald-600'
+                      : listing.verification_status === 'rejected'
+                        ? 'border-red-500/40 text-red-600'
+                        : 'border-amber-500/40 text-amber-600'
+                  }
+                >
+                  Verification: {listing.verification_status}
+                </Badge>
               </div>
               <p>Location: {listing.location}</p>
               <p className="text-2xl font-bold">₹{listing.asking_price_inr.toLocaleString()}</p>
