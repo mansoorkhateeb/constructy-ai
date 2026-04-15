@@ -20,7 +20,7 @@ from models.waste import (
 from services.verification import send_otp, verify_otp, get_contractor_verification
 from services.batch_registry import get_batch_record
 from services.cpcb_service import generate_manifest, list_manifest_rows, MANIFEST_DIR
-from services.audit_trail import get_audit_history
+from services.audit_trail import get_audit_history, export_audit_pdf
 
 
 router = APIRouter(prefix="/cpcb", tags=["CPCB Compliance"])
@@ -121,4 +121,14 @@ async def audit_trail(batch_id: str) -> AuditTrailResponse:
     rows = get_audit_history(batch_id)
     history = [AuditTrailEntry(**row) for row in rows]
     return AuditTrailResponse(batch_id=batch_id, count=len(history), history=history)
+
+
+@router.get("/audit-trail/{batch_id}/export-pdf", summary="Export compliance audit trail as PDF")
+async def export_audit_trail(batch_id: str):
+    batch_id_clean = batch_id.strip()
+    if not batch_id_clean:
+        raise HTTPException(status_code=400, detail="batch_id is required")
+    path = export_audit_pdf(batch_id_clean)
+    media_type = "application/pdf" if path.suffix.lower() == ".pdf" else "text/plain"
+    return FileResponse(path, media_type=media_type, filename=path.name)
 

@@ -874,5 +874,28 @@
     "listing_linked_at": null,
     "listing_link_tx_hash": null,
     "created_at": "2026-04-15T17:51:13Z"
+  },
+  {
+    "dpp_id": "DPP-0C5742C166",
+    "batch_id": "BATCH-20260415-CAB94250",
+    "listing_id": null,
+    "material_category": "Concrete",
+    "quantity_tons": 12.0,
+    "location": "Mysuru",
+    "owner": "Batch Owner",
+    "blockchain_hash": null,
+    "network": "sepolia",
+    "contract_address": "0xE3a4384F3D52Dc69c563eFe1E5D9CA421d44d23d",
+    "chain_id": 11155111,
+    "chain_tx_hash": "0xa72e1d3e85135c4dc2fe6f2b8a2480f1b06d210992f7c3281f11d138749e71bd",
+    "chain_block_hash": "32f0933e1c0c0283856459813b401457feb5e7e9b97d92d9fdb79f1d31ba63c4",
+    "chain_block_number": 10666355,
+    "chain_storage_ref": "cid-9651460f7b8a20f9eaa19c9a",
+    "chain_verified": true,
+    "verification_status": "anchored",
+    "chain_error": null,
+    "listing_linked_at": null,
+    "listing_link_tx_hash": null,
+    "created_at": "2026-04-15T18:20:36Z"
   }
 ]

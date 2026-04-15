@@ -179,5 +179,79 @@
       "status": "processed"
     },
     "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-CAB94250",
+    "action": "Created",
+    "timestamp": "2026-04-15T18:20:36Z",
+    "actor": "system",
+    "details": {
+      "compliance_mode": false,
+      "verification_status": "pending"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-CAB94250",
+    "action": "Decided",
+    "timestamp": "2026-04-15T18:20:36Z",
+    "actor": "system",
+    "details": {
+      "action": "Recycle",
+      "economic_value_inr": 4800.0
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-CAB94250",
+    "action": "Transporter Assigned",
+    "timestamp": "2026-04-15T18:20:53Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "transporter",
+      "name": "Demo Transport Co.",
+      "vehicle_number": "KA-09-TR-1234",
+      "status": "assigned"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-CAB94250",
+    "action": "In Transit",
+    "timestamp": "2026-04-15T18:20:53Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "transporter",
+      "name": "Demo Transport Co.",
+      "vehicle_number": "KA-09-TR-1234",
+      "status": "in_transit"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-CAB94250",
+    "action": "Received by Processor",
+    "timestamp": "2026-04-15T18:20:54Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "processor",
+      "name": "Demo Recycling Processor",
+      "facility": "Mysuru CDW Processing Yard",
+      "status": "received"
+    },
+    "chain_tx_hash": null
+  },
+  {
+    "batch_id": "BATCH-20260415-CAB94250",
+    "action": "Processed",
+    "timestamp": "2026-04-15T18:20:54Z",
+    "actor": "demo-admin",
+    "details": {
+      "stakeholder_type": "processor",
+      "name": "Demo Recycling Processor",
+      "facility": "Mysuru CDW Processing Yard",
+      "status": "processed"
+    },
+    "chain_tx_hash": null
   }
 ]

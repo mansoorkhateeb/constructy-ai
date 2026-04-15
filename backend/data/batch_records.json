@@ -85,5 +85,26 @@
     "dpp_id": "DPP-888872899F",
     "blockchain_hash": "0xd8aaf9e4b5a2dce992f48b395f4d42a07cae6d903fb8ad66bcb115a7a2fff3a9",
     "created_at": "2026-04-15T17:51:13Z"
+  },
+  {
+    "batch_id": "BATCH-20260415-CAB94250",
+    "primary_category": "Concrete",
+    "subcategory": "Reinforced",
+    "quantity_tons": 12.0,
+    "location": "Mysuru",
+    "compliance_mode": false,
+    "cpcb_details": null,
+    "decision": {
+      "action": "Recycle",
+      "reasoning": "Reinforced concrete can be downcycled into road base.",
+      "economic_value_inr": 4800.0,
+      "co2_savings_kg": 2400.0
+    },
+    "verification_status": "pending",
+    "verification_details": null,
+    "photo_hash": null,
+    "dpp_id": "DPP-0C5742C166",
+    "blockchain_hash": "0xa72e1d3e85135c4dc2fe6f2b8a2480f1b06d210992f7c3281f11d138749e71bd",
+    "created_at": "2026-04-15T18:20:36Z"
   }
 ]

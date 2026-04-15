@@ -758,6 +758,10 @@ class ApiClient {
     return this.request<AuditTrailResponse>(`/cpcb/audit-trail/${batchId}`)
   }
 
+  getAuditTrailExportUrl(batchId: string): string {
+    return `${this.baseUrl}/cpcb/audit-trail/${encodeURIComponent(batchId)}/export-pdf`
+  }
+
   async addAuditDemoTransport(data: AuditStakeholderDemoRequest): Promise<AuditTrailResponse> {
     return this.request<AuditTrailResponse>('/audit-trail/demo-transport', {
       method: 'POST',

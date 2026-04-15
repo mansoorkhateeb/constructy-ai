@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react'
 import Link from 'next/link'
-import { FileUp, History, ShieldCheck, Truck, Factory } from 'lucide-react'
+import { Download, FileUp, History, ShieldCheck, Truck, Factory } from 'lucide-react'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { api, type AuditTrailResponse, type CPCBManifestResponse } from '@/lib/api'
@@ -70,6 +70,17 @@ export default function CompliancePage() {
     } finally {
       setLoading(false)
     }
+  }
+
+  const exportAuditPdf = () => {
+    const batchId = selectedBatchId.trim()
+    if (!batchId) {
+      setMessage('Select a batch first.')
+      return
+    }
+    const url = api.getAuditTrailExportUrl(batchId)
+    window.open(url, '_blank', 'noopener,noreferrer')
+    setMessage('Audit PDF export opened in a new tab.')
   }
 
   const processTransport = async () => {
@@ -173,6 +184,10 @@ export default function CompliancePage() {
               <Button variant="outline" onClick={loadAudit} disabled={loading || !selectedBatchId.trim()}>
                 <History className="h-4 w-4 mr-2" />
                 View Audit Trail
+              </Button>
+              <Button variant="outline" onClick={exportAuditPdf} disabled={loading || !selectedBatchId.trim()}>
+                <Download className="h-4 w-4 mr-2" />
+                Export Audit PDF
               </Button>
               <Button variant="outline" onClick={processTransport} disabled={loading || !selectedBatchId.trim()}>
                 <Truck className="h-4 w-4 mr-2" />
