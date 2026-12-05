@@ -1,203 +1,200 @@
-# Constructy AI (Technotsav) - Full Project Context
+# 🏗️ Constructy AI — Construction Waste Intelligence Platform
 
-This repository is a full-stack Construction & Demolition (C&D) waste intelligence platform.
+> Turn construction & demolition (C&D) waste into value: identify it from a photo, decide whether to reuse, recycle or dispose, track every batch, and sell recovered material on a built-in marketplace — with optional blockchain-anchored Digital Product Passports.
 
-It combines:
-- AI-assisted waste categorization (image prediction + rule-based decisioning)
-- Batch lifecycle tracking
-- Marketplace listing and buyer inquiry workflows
-- Optional DPP (Digital Product Passport) compliance and blockchain anchoring
-- A redesigned, modern frontend UX focused on personal, high-clarity workflows
+Construction and demolition generate huge volumes of waste that mostly end up in landfill. Constructy AI gives contractors and recyclers one place to **classify waste**, get an **action decision with economic value and CO₂ impact**, **track batches end-to-end**, and **connect sellers with buyers** — while producing a verifiable compliance trail.
 
-This README is intentionally written as a high-context handoff document so another AI/system can quickly understand the project without ingesting all source files.
+<p align="left">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-14-black?logo=next.js">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-5-3178C6?logo=typescript&logoColor=white">
+  <img alt="Tailwind" src="https://img.shields.io/badge/Tailwind-CSS-06B6D4?logo=tailwindcss&logoColor=white">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-Python-009688?logo=fastapi&logoColor=white">
+  <img alt="Ethereum" src="https://img.shields.io/badge/Ethereum-Sepolia-3C3C3D?logo=ethereum">
+</p>
 
-## Current product scope
+---
 
-Primary user flows implemented:
-- Create/analyze waste batches with category/subcategory + quality signals
-- Get action decisions (Reuse / Recycle / Dispose), economic value, and CO2 impact
-- Create batch records (with optional compliance metadata)
-- Publish marketplace listings from batches
-- Register buyers and capture buyer inquiries
-- Optionally create/link DPP records and verify trust/anchor status
-- Predict waste category from uploaded image via backend proxy to model service
+## ✨ Features
 
-Recent key updates:
-- Full frontend visual overhaul (spacing, typography, visual hierarchy, personalized look)
-- Added `Metal` as a first-class category across backend + frontend logic
-- Prediction architecture fixed to: **Frontend -> Backend -> Model service (port 8001)**
-- Prediction fallback payload enabled when model is unreachable/unavailable
-- Marketplace UX improvements:
-  - Faster listing creation with prefill
-  - One-click batch-to-marketplace listing action from dashboard
-  - Better fallback autofill on `/marketplace/new` when no session draft exists
+| | Feature | Description |
+|---|---|---|
+| 📸 | **Image-based classification** | Upload a photo of waste → AI model predicts the category (proxied through the backend, with a safe fallback if the model is offline) |
+| 🧠 | **Decision engine** | Rule-based Reuse / Recycle / Dispose recommendation with estimated **economic value** and **CO₂ impact** |
+| 📦 | **Batch lifecycle tracking** | Create batches with category, sub-category, quality signals and compliance metadata; full audit trail |
+| 🛒 | **Marketplace** | One-click listing from a batch, buyer registration, inquiries inbox, mark-as-sold, listing boosts |
+| 🪪 | **Digital Product Passport (DPP)** | Register DPPs for batches, link them to listings, verify via ID or QR code |
+| ⛓️ | **Blockchain anchoring** | Optionally anchor DPP records on Ethereum (Sepolia) for tamper-evident verification |
+| 📋 | **Compliance** | CPCB-style manifests and contractor verification |
+| ♻️ | **Recycler routing** | Find suitable recyclers for a batch |
+| 👥 | **Seller & buyer dashboards** | Separate views for listing material and sourcing it |
 
-## High-level architecture
+**Waste categories:** Concrete · Metal · Bricks/Masonry · Wood · Mixed · Other
 
-### Frontend
-- Framework: Next.js 14 (App Router), React 18, TypeScript
-- UI: Tailwind + custom UI primitives + MUI usage in selected pages
-- Client API layer: `frontend/src/lib/api.ts`
-- Local storage/session storage used for lightweight draft and batch state (`batch-store`)
+## 🏗️ Architecture
 
-### Backend
-- Framework: FastAPI (Python)
-- Entry point: `backend/main.py`
-- Route modules in `backend/routes`
-- Business logic in `backend/services`
-- Pydantic models in `backend/models`
-- In-memory/JSON-first demo-style persistence patterns (no mandatory DB setup)
-
-### Model integration
-- Model service expected externally (default `http://127.0.0.1:8001`)
-- Backend `/predict` endpoint proxies uploaded image to model `/predict`
-- Backend has host-variant retry (`127.0.0.1` <-> `localhost`)
-- If proxy/model fails, backend returns deterministic fallback prediction
-
-## Repository layout
-
-```text
-constructy-ai/
-|-- backend/
-|   |-- main.py
-|   |-- routes/
-|   |-- services/
-|   |-- models/
-|   |-- data/
-|   |-- requirements.txt
-|   |-- .env.example
-|-- frontend/
-|   |-- src/
-|   |   |-- app/
-|   |   |-- components/
-|   |   |-- lib/
-|   |-- package.json
-|   |-- .env.example
-|-- README.md
+```mermaid
+flowchart LR
+    U[User] --> F[Next.js frontend<br/>:3000]
+    F -- REST --> B[FastAPI backend<br/>:8000]
+    B -- image proxy --> M[Model service<br/>:8001]
+    B --> J[(JSON data store<br/>backend/data)]
+    B -. optional .-> E[Ethereum Sepolia<br/>DPP contract]
+    V[Verify page / QR] --> B
 ```
 
-## Backend API map (current)
+- The frontend **only talks to the backend**; the backend owns the model proxy and falls back to a deterministic prediction if the model service is unreachable.
+- Persistence is JSON-file based for easy demo setup — no database required.
 
-Core:
-- `POST /classify` - AI/rule suggestion for subcategory + tags
-- `POST /decide` - decision output with value + impact
-- `POST /create-batch` - create batch record
-- `POST /predict` - image prediction proxy (to model service) with fallback
-- `GET /predict/health` - backend->model proxy health visibility
+## 🛠️ Tech Stack
 
-Marketplace:
-- `POST /marketplace/listings` - create listing
-- `GET /marketplace/listings` - list/filter listings
-- `GET /marketplace/listings/{listing_id}` - listing detail
-- `POST /marketplace/listings/{listing_id}/inquiry` - buyer inquiry
-- `GET /marketplace/inquiries` - seller inquiry inbox
-- `POST /marketplace/listings/{listing_id}/mark-sold` - mark sold
-- `POST /marketplace/listings/{listing_id}/boost` - mock boost/ads
+**Frontend** — Next.js 14 (App Router), React 18, TypeScript, Tailwind CSS, Radix UI primitives, MUI (selected pages), Framer Motion, Lucide icons
+**Backend** — FastAPI, Pydantic, Uvicorn; services for classification, decisioning, marketplace, DPP, CPCB compliance, audit trail and Ethereum anchoring
+**Blockchain** — Ethereum Sepolia (optional)
 
-DPP + buyers:
-- `POST /buyers/register`, `GET /buyers`
-- `POST /dpp/register`
-- `GET /dpp/batch/{batch_id}`
-- `GET /dpp/verify/{dpp_id}`
-- `POST /dpp/verify-qr`
-- `POST /dpp/link-listing`
+## 📁 Project Structure
 
-Legacy compatibility:
-- `POST /analyze`
-- `POST /recommend`
-- `GET /recyclers`
-- `GET /web3/ledger`, `GET /web3/verify/{tx_hash}`
+```
+constructy-ai/
+├── backend/
+│   ├── main.py              # FastAPI entry point
+│   ├── routes/              # classify, decide, batch, predict, marketplace, buyers, dpp, cpcb, audit, recyclers, web3…
+│   ├── services/            # decision_engine, classification, marketplace, dpp, ethereum_dpp, blockchain, routing…
+│   ├── models/waste.py      # Pydantic models
+│   ├── data/                # JSON stores (batches, listings, DPPs, audit trail…)
+│   ├── requirements.txt
+│   └── .env.example
+└── frontend/
+    ├── src/app/
+    │   ├── dashboard/       # overview, seller, buyer, new-batch
+    │   ├── analysis/        # classification + decision results
+    │   ├── batch/           # batch details
+    │   ├── marketplace/     # browse, new listing, listing detail
+    │   ├── compliance/      # compliance & manifests
+    │   ├── verify/          # DPP verification (by ID / QR)
+    │   ├── routes/          # recycler routing
+    │   └── business-model/
+    ├── src/lib/api.ts       # API client
+    └── .env.example
+```
 
-## Environment variables
+## 🚀 Getting Started
 
-### Backend (`backend/.env`)
-Use `backend/.env.example` as template.
+**Prerequisites:** Node.js 18+, Python 3.10+
 
-Required/important keys:
-- `ETH_RPC_URL`
-- `ETH_PRIVATE_KEY`
-- `ETH_CHAIN_ID` (default commonly `11155111` for Sepolia)
-- `DPP_CONTRACT_ADDRESS`
-- `ETH_EXPLORER_BASE_URL`
-- `VERIFY_BASE_URL` (frontend verify page base URL)
-- `MODEL_API_BASE_URL` (model service base URL, default `http://127.0.0.1:8001`)
+### 1. Backend
 
-### Frontend (`frontend/.env.local`)
-Use `frontend/.env.example` as template.
-
-Required:
-- `NEXT_PUBLIC_API_BASE_URL` (usually `http://127.0.0.1:8000`)
-
-## Run locally
-
-### 1) Backend
 ```bash
 cd backend
+python -m venv .venv
+.venv\Scripts\activate            # Windows
+# source .venv/bin/activate       # macOS / Linux
 pip install -r requirements.txt
+cp .env.example .env              # fill in values (blockchain keys optional)
 uvicorn main:app --reload --host 0.0.0.0 --port 8000
 ```
 
-### 2) Frontend
+API docs: **http://localhost:8000/docs**
+
+### 2. Frontend
+
 ```bash
 cd frontend
 npm install
+cp .env.example .env.local
 npm run dev
 ```
 
-### 3) (Optional) Model service
-Run your model API separately on port `8001` (or update `MODEL_API_BASE_URL`).
+Open **http://localhost:3000**.
 
-## Current data/logic notes
+### 3. Model service (optional)
 
-- Category model now includes:
-  - `Concrete`
-  - `Metal`
-  - `Bricks-Masonry`
-  - `Wood`
-  - `Mixed`
-  - `Other`
-- Metal support has been propagated to:
-  - Backend classification + decision economics/CO2/action logic
-  - Frontend batch form options, filters, analysis typing, marketplace category views, and business model mappings
-- Business logic intent:
-  - Keep deterministic/rule-based outputs for MVP reliability
-  - Use AI where it improves UX, with safe fallback behavior if model is unavailable
+Run your image-classification API on port **8001** (exposing `POST /predict`), or point `MODEL_API_BASE_URL` elsewhere. Without it, the backend returns fallback predictions so the app still works end-to-end.
 
-## UX state (frontend)
+## 🔑 Environment Variables
 
-- Redesign done with improved spacing, typography hierarchy, and cleaner information density
-- Buyer dashboard and marketplace/listing flows have updated visual and interaction polish
-- Listing creation now favors prefilled values from prior batch analysis/drafts
-- One-click listing path added from active batches for reduced friction
+**`backend/.env`**
 
-## AI handoff context (important)
+| Variable | Required | Description |
+|---|---|---|
+| `MODEL_API_BASE_URL` | – | Model service URL (default `http://127.0.0.1:8001`) |
+| `VERIFY_BASE_URL` | – | Base URL of the frontend verify page (used in QR codes) |
+| `ETH_RPC_URL` | for anchoring | Sepolia RPC endpoint |
+| `ETH_PRIVATE_KEY` | for anchoring | Wallet private key used to anchor DPPs — **never commit this** |
+| `ETH_CHAIN_ID` | for anchoring | `11155111` for Sepolia |
+| `DPP_CONTRACT_ADDRESS` | for anchoring | Deployed DPP contract address |
+| `ETH_EXPLORER_BASE_URL` | – | Block-explorer base URL for transaction links |
 
-If another AI is continuing work, assume:
-- Frontend should call backend only for prediction (not model service directly)
-- Backend owns model proxy behavior and fallback strategy
-- No major core business-logic rewrite is desired; current direction is UX/flow optimization
-- Keep compatibility with existing endpoints/types where possible
-- Preserve category + DPP + marketplace linkage behavior when editing flows
+**`frontend/.env.local`**
 
-## Security and ops notes
+| Variable | Description |
+|---|---|
+| `NEXT_PUBLIC_API_BASE_URL` | Backend URL, e.g. `http://127.0.0.1:8000` |
+| `NEXT_PUBLIC_EXPLORER_TX_BASE` | *(optional)* Explorer URL prefix for transaction links |
 
-- Do not commit real private keys/secrets to version control.
-- Rotate any sensitive keys that may have been exposed in local/shared contexts.
-- For production, tighten CORS, authN/authZ, input constraints, and persistence strategy.
-- Current setup is hackathon/demo-oriented and should be hardened before production.
+## 📡 API Reference
 
-## Quick troubleshooting
+<details>
+<summary><b>Core</b></summary>
 
-- `503` during prediction from frontend:
-  - Confirm frontend points to backend (`NEXT_PUBLIC_API_BASE_URL`)
-  - Confirm backend `MODEL_API_BASE_URL` is correct
-  - Check `GET /predict/health`
-- `Error loading ASGI app`:
-  - Ensure backend started from correct directory
-  - Verify dependencies installed from `requirements.txt`
-- Listing prefill missing:
-  - Check session/local storage draft state and active unlisted batches
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/classify` | Suggest sub-category and tags |
+| `POST` | `/decide` | Reuse / Recycle / Dispose decision with value and CO₂ impact |
+| `POST` | `/create-batch` | Create a batch record |
+| `POST` | `/predict` | Image prediction (proxied to model service, with fallback) |
+| `GET` | `/predict/health` | Backend → model connectivity |
 
-## License
+</details>
 
-License not explicitly defined yet in this repository root. Add one before external distribution.
+<details>
+<summary><b>Marketplace</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/marketplace/listings` | Create listing |
+| `GET` | `/marketplace/listings` | List / filter listings |
+| `GET` | `/marketplace/listings/{listing_id}` | Listing detail |
+| `POST` | `/marketplace/listings/{listing_id}/inquiry` | Buyer inquiry |
+| `GET` | `/marketplace/inquiries` | Seller inquiry inbox |
+| `POST` | `/marketplace/listings/{listing_id}/mark-sold` | Mark as sold |
+| `POST` | `/marketplace/listings/{listing_id}/boost` | Boost listing (mock) |
+
+</details>
+
+<details>
+<summary><b>Buyers & Digital Product Passports</b></summary>
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `POST` | `/buyers/register` | Register a buyer |
+| `GET` | `/buyers` | List buyers |
+| `POST` | `/dpp/register` | Create a DPP for a batch |
+| `GET` | `/dpp/batch/{batch_id}` | DPP for a batch |
+| `GET` | `/dpp/verify/{dpp_id}` | Verify a DPP (incl. on-chain anchor) |
+| `POST` | `/dpp/verify-qr` | Verify from QR payload |
+| `POST` | `/dpp/link-listing` | Link a DPP to a marketplace listing |
+
+</details>
+
+<details>
+<summary><b>Legacy / misc</b></summary>
+
+`POST /analyze` · `POST /recommend` · `GET /recyclers` · `GET /web3/ledger` · `GET /web3/verify/{tx_hash}`
+
+</details>
+
+## 🩺 Troubleshooting
+
+| Symptom | Fix |
+|---|---|
+| `503` when predicting | Check `NEXT_PUBLIC_API_BASE_URL` points to the backend, `MODEL_API_BASE_URL` is correct, and `GET /predict/health` |
+| `Error loading ASGI app` | Start uvicorn from inside `backend/` and install `requirements.txt` |
+| Listing form not prefilled | Prefill comes from session/local-storage drafts — create or analyse a batch first |
+
+## ⚠️ Status
+
+This is a hackathon MVP. Before production use: add authentication/authorisation, tighten CORS and input validation, and replace JSON-file storage with a database.
+
+## 👥 Credits
+
+Built at **Technotsav 2026**.
