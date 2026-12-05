@@ -11,6 +11,14 @@ import { archiveBatch, getStoredBatches, linkListing, type StoredBatch } from '@
 
 const SELLER_PHONE_KEY = 'technotsav.sellerPhone.v1'
 
+function setLocalStorageSafely(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    // Non-critical preference save; ignore storage quota/unavailability.
+  }
+}
+
 function formatInr(n: number) {
   try {
     return n.toLocaleString('en-IN')
@@ -62,7 +70,7 @@ export default function DashboardOverviewPage() {
     setLoadingMarket(true)
     setMarketError(null)
     try {
-      if (typeof window !== 'undefined') window.localStorage.setItem(SELLER_PHONE_KEY, sellerPhone)
+      if (typeof window !== 'undefined') setLocalStorageSafely(SELLER_PHONE_KEY, sellerPhone)
       const res = await api.getMarketplaceListings({ include_inactive: true, seller_phone: sellerPhone })
       setMarketListings(res.listings)
     } catch (e) {

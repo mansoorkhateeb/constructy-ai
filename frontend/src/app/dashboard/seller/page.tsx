@@ -12,6 +12,14 @@ import { calculatePotentialPayout } from '@/lib/revenue'
 const PHONE_KEY = 'technotsav.sellerPhone.v1'
 const DEFAULT_PHONE = '+91-9000000000'
 
+function setLocalStorageSafely(key: string, value: string) {
+  try {
+    window.localStorage.setItem(key, value)
+  } catch {
+    // Non-critical preference save; ignore storage quota/unavailability.
+  }
+}
+
 function formatInr(n: number) {
   try {
     return n.toLocaleString('en-IN')
@@ -32,7 +40,7 @@ export default function SellerListingsPage() {
     setLoading(true)
     setError(null)
     try {
-      if (typeof window !== 'undefined') window.localStorage.setItem(PHONE_KEY, phone)
+      if (typeof window !== 'undefined') setLocalStorageSafely(PHONE_KEY, phone)
       const res = await api.getMarketplaceListings({ include_inactive: true, seller_phone: phone })
       setRows(res.listings)
       const inq = await api.getMarketplaceInquiries({ seller_phone: phone })
